@@ -26,7 +26,7 @@ fake = re.sub(r"module\.exports = .*\n", "", fake)
 # --- the real server code, wrapped in a function (no eval: the artifact CSP forbids it)
 names = re.findall(r"^function\s+([A-Za-z0-9_]+)\s*\(", code, flags=re.M)
 services = ["console", "PropertiesService", "CacheService", "LockService", "Logger", "Utilities",
-            "UrlFetchApp", "DriveApp", "MailApp", "HtmlService"]
+            "UrlFetchApp", "DriveApp", "MailApp", "GmailApp", "HtmlService"]
 app_fn = ("function makeApp(" + ", ".join(services) + ") {\n" + code +
           "\n;return { " + ", ".join(names) + " };\n}\n"
           "function loadScript(_file, _notion, g) { return makeApp(" +
@@ -45,6 +45,10 @@ const env = freshInstall('Code.gs');
   app.submitWeek(pin, mon(-7), lastWeek, mon(-3));
   app.saveWeek(pin, mon(0), [0, 1, 2].map(i => ({ date: mon(i), client: 'Stipple Be Gone', service: 'Taping', hours: 7.5 })));
   app.saveClient(pin, { name: 'Maria Lopez', email: 'maria@example.com', phone: '613-555-0142', address: '12 Elm St, Orléans' });
+  // Show the Gmail-drafts version of the flow ("Open Gmail" opens the viewer's own Gmail).
+  setSetting(env.notion, 'Gmail drafts', 'On');
+  app.saveClient(pin, { name: 'Stipple Be Gone', email: 'billing@example.com' });
+  Object.keys(env.g._cache).forEach(k => delete env.g._cache[k]);
 })();
 try { localStorage.setItem('jmpro:pin', '1234'); } catch (e) {}
 

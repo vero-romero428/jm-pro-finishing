@@ -40,7 +40,16 @@ const S_KEYS = {
   estimateDays: 'Estimate valid (days)',
   estimateTerms: 'Estimate terms',
   estimateLate: 'Estimate late payment note',
-  sqftPaint: 'Painting price per sq ft'
+  sqftPaint: 'Painting price per sq ft',
+  gmailDrafts: 'Gmail drafts',
+  etransfer: 'E-transfer email',
+  signature: 'Email signature',
+  weekSubject: 'Email: weekly invoice subject',
+  weekBody: 'Email: weekly invoice message',
+  jobSubject: 'Email: job invoice subject',
+  jobBody: 'Email: job invoice message',
+  estSubject: 'Email: estimate subject',
+  estBody: 'Email: estimate message'
 };
 
 const NEW_SETTINGS = [
@@ -48,7 +57,18 @@ const NEW_SETTINGS = [
   [S_KEYS.estimateDays, '30'],
   [S_KEYS.estimateTerms, 'Prices include labour and materials. A deposit is due to start the job; the amount and payment schedule are as agreed.'],
   [S_KEYS.estimateLate, 'Overdue balances are charged interest at 1.5% per month (18% per year).'],
-  [S_KEYS.sqftPaint, '3.75']
+  [S_KEYS.sqftPaint, '3.75'],
+  // Gmail drafts to clients (only when the app runs under his Google account; see docs/move-to-his-account.md).
+  // In the messages, {client} {number} {week} {etransfer} {first_name} are filled in.
+  [S_KEYS.gmailDrafts, 'Off'],
+  [S_KEYS.etransfer, ''],
+  [S_KEYS.signature, ''],
+  [S_KEYS.weekSubject, 'Invoice #{number} for the week of {week}'],
+  [S_KEYS.weekBody, "Hi {client},\n\nHere's my invoice for this week.\n\nPlease send an e-transfer to {etransfer}.\n\nThanks,\n{first_name}"],
+  [S_KEYS.jobSubject, 'Your invoice from JM Pro Finishing'],
+  [S_KEYS.jobBody, "Hi {client},\n\nHere's the invoice for the job. You can send me an e-transfer to {etransfer}.\n\nIf you have any questions, feel free to reply to this email.\n\nThanks,\n{first_name}"],
+  [S_KEYS.estSubject, 'Your estimate from JM Pro Finishing'],
+  [S_KEYS.estBody, "Hi {client},\n\nThank you for the opportunity to come take a look at the job. Here's the estimate for the project.\n\nIf you have any questions or want to go over any part of it, just let me know. I'm happy to walk you through it or make changes.\n\nLooking forward to working with you,\n{first_name}"]
 ];
 
 /* ------------------------------------------------------------------ */
@@ -307,7 +327,8 @@ function upgrade() {
     'Job address': { rich_text: {} },
     'Notes': { rich_text: {} },
     'Amount paid': money,
-    'Sent on': { date: {} }
+    'Sent on': { date: {} },
+    'Gmail draft': { rich_text: {} }
   });
 
   // 3. Estimates.
@@ -325,6 +346,7 @@ function upgrade() {
     }));
   }
   const EST = ds_('DS_ESTIMATES');
+  addColumns_(EST, { 'Gmail draft': { rich_text: {} } });
   addRelation_(EST, 'Client', CLI, 'Estimates');
   addRelation_(INV, 'Estimate', EST, 'Invoices');
 
@@ -438,6 +460,15 @@ function settings_(fresh) {
     estimateTerms: m[S_KEYS.estimateTerms] ? v(S_KEYS.estimateTerms) : dflt(S_KEYS.estimateTerms),
     estimateLate: m[S_KEYS.estimateLate] ? v(S_KEYS.estimateLate) : dflt(S_KEYS.estimateLate),
     sqftPaint: num(S_KEYS.sqftPaint, 3.75),
+    gmailDrafts: /^(on|yes|true)$/i.test(String(v(S_KEYS.gmailDrafts)).trim()),
+    // The e-transfer address: its own setting, or the first email in "How to pay".
+    etransfer: v(S_KEYS.etransfer) || ((String(v(S_KEYS.payment)).match(/[^\s@]+@[^\s@]+\.[a-z]{2,}/i) || [])[0] || ''),
+    signature: v(S_KEYS.signature),
+    tpl: {
+      week: [m[S_KEYS.weekSubject] ? v(S_KEYS.weekSubject) : dflt(S_KEYS.weekSubject), m[S_KEYS.weekBody] ? v(S_KEYS.weekBody) : dflt(S_KEYS.weekBody)],
+      job: [m[S_KEYS.jobSubject] ? v(S_KEYS.jobSubject) : dflt(S_KEYS.jobSubject), m[S_KEYS.jobBody] ? v(S_KEYS.jobBody) : dflt(S_KEYS.jobBody)],
+      estimate: [m[S_KEYS.estSubject] ? v(S_KEYS.estSubject) : dflt(S_KEYS.estSubject), m[S_KEYS.estBody] ? v(S_KEYS.estBody) : dflt(S_KEYS.estBody)]
+    },
     _pages: m
   };
 }
@@ -467,7 +498,7 @@ function publicSettings_(s) {
     nextInvoice: s.nextInvoice, termsDays: s.termsDays, payment: s.payment, lateNote: s.lateNote,
     services: s.services, emailsCopy: !!s.emailTo,
     nextEstimate: s.nextEstimate, estimateDays: s.estimateDays, estimateTerms: s.estimateTerms,
-    estimateLate: s.estimateLate, sqftPaint: s.sqftPaint
+    estimateLate: s.estimateLate, sqftPaint: s.sqftPaint, gmailDrafts: s.gmailDrafts
   };
 }
 
@@ -544,7 +575,8 @@ function invoiceFromPage_(p, cm) {
     amountPaid: round2_(paidAmt), balance: Math.max(0, round2_(total - paidAmt)),
     jobAddress: readProp_(p, 'Job address') || '', notes: readProp_(p, 'Notes') || '',
     estimateId: (readProp_(p, 'Estimate') || [])[0] || null,
-    pdf: readProp_(p, 'PDF link') || ''
+    pdf: readProp_(p, 'PDF link') || '',
+    gmail: readProp_(p, 'Gmail draft') || ''      // "draftId threadId" of the Gmail draft to the client
   };
 }
 
@@ -619,6 +651,7 @@ function getState(pin) {
   queryAll_(ds_('DS_TIME'), { and: [{ property: 'Invoice', relation: { is_empty: true } }, { property: 'Hours', number: { greater_than: 0 } }] })
     .forEach(p => { const w = readProp_(p, 'Week of'); if (w) drafts[w] = true; });
   const invs = invoices_(cm), ests = estimates_(cm);
+  if (s.gmailDrafts) syncSent_(invs);
   const settings = publicSettings_(s);
   settings.nextInvoice = Math.max(s.nextInvoice, invs.reduce((m, i) => Math.max(m, i.number), 0) + 1);
   settings.nextEstimate = Math.max(s.nextEstimate, ests.reduce((m, e) => Math.max(m, e.number), 0) + 1);
@@ -642,6 +675,7 @@ function getInvoice(pin, id) {
   const s = auth_(pin);
   const cm = clientsMap_();
   const inv = invoiceFromPage_(getPage_(id), cm);
+  if (s.gmailDrafts) syncSent_([inv]);
   let lines = linesFor_('Invoice', id);
   if (!lines.length && inv.weekOf) {
     // Invoices made before line items existed: rebuild the lines from the hours.
@@ -1043,9 +1077,15 @@ function attachPdf(pin, kind, id, base64, filename) {
     if (res.getResponseCode() < 300) update['PDF'] = { files: [{ type: 'file_upload', file_upload: { id: up.id }, name: filename }] };
     else Logger.log('Notion file upload failed: ' + res.getContentText());
   } catch (e) { Logger.log('Notion file upload failed: ' + e.message); }
+  // 3. A Gmail draft to the client, with the PDF attached. He checks it and taps Send.
+  let draft = null;
+  if (s.gmailDrafts) {
+    try { draft = makeDraft_(s, kind, rec, blob, cm); update['Gmail draft'] = P.text(draft.draftId + ' ' + draft.threadId); }
+    catch (e) { Logger.log('Gmail draft failed: ' + e.message); draft = { failed: true }; }
+  }
   updatePage_(id, update);
 
-  // 3. Email a copy to the owner (and Veronica). Sending to clients comes later via Gmail drafts.
+  // 4. Email a copy to "Email invoices to" (leave that setting empty to stop the copies).
   let emailed = false;
   if (s.emailTo) {
     const lines = [label + ' for ' + rec.client + ' is attached.', '', 'Total: $' + rec.total.toFixed(2)];
@@ -1061,7 +1101,52 @@ function attachPdf(pin, kind, id, base64, filename) {
     });
     emailed = true;
   }
-  return { url: url, emailed: emailed };
+  return { url: url, emailed: emailed, draft: draft ? !draft.failed : false, draftFailed: !!(draft && draft.failed), draftTo: draft && !draft.failed ? draft.to : '' };
+}
+
+/* ------------------------------------------------------------------ */
+/* Gmail drafts                                                        */
+/* ------------------------------------------------------------------ */
+
+const MONTHS_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function fillTemplate_(t, vals) { return String(t || '').replace(/\{(\w+)\}/g, (all, k) => (k in vals ? vals[k] : all)); }
+function htmlEsc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+// Make (or replace) the draft for an invoice or estimate. Runs in the Gmail of the account the app runs as.
+function makeDraft_(s, kind, rec, blob, cm) {
+  const which = kind === 'estimate' ? 'estimate' : (rec.type === 'Weekly hours' ? 'week' : 'job');
+  const week = rec.weekOf ? (MONTHS_[Number(rec.weekOf.slice(5, 7)) - 1] + ' ' + Number(rec.weekOf.slice(8, 10))) : '';
+  const vals = { client: rec.client, number: kind === 'estimate' ? rec.label : rec.number, week: week, etransfer: s.etransfer, first_name: s.signature, business: s.business };
+  const subject = fillTemplate_(s.tpl[which][0], vals).trim();
+  const body = fillTemplate_(s.tpl[which][1], vals).replace(/\n{3,}/g, '\n\n').trim();
+  const client = cm.list.find(c => c.name === rec.client);
+  const to = (client && client.email) || '';
+  // Changed invoice: throw away the old draft if it was never sent.
+  const oldDraft = String(rec.gmail || '').split(' ')[0];
+  if (oldDraft) { try { GmailApp.getDraft(oldDraft).deleteDraft(); } catch (e) {} }
+  const html = body.split(/\n\n/).map(p => '<p>' + htmlEsc_(p).replace(/\n/g, '<br>') + '</p>').join('');
+  const d = GmailApp.createDraft(to, subject, body, { attachments: [blob], htmlBody: html });
+  return { draftId: d.getId(), threadId: d.getMessage().getThread().getId(), to: to };
+}
+
+// Has he sent the draft? Then mark the invoice Sent, dated the day he sent it.
+function syncSent_(invs) {
+  if (typeof GmailApp === 'undefined') return [];
+  const changed = [];
+  invs.forEach(inv => {
+    if (inv.status !== 'Created' || !inv.gmail) return;
+    const threadId = inv.gmail.split(' ')[1];
+    try {
+      const th = threadId && GmailApp.getThreadById(threadId);
+      const sent = th && th.getMessages().filter(m => !m.isDraft())[0];
+      if (!sent) return;
+      const d = sent.getDate();
+      const iso = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      updatePage_(inv.id, { 'Status': P.select('Sent'), 'Sent on': P.date(iso) });
+      inv.status = 'Sent'; inv.sentOn = iso; changed.push(inv.id);
+    } catch (e) { Logger.log('Checking Gmail failed: ' + e.message); }
+  });
+  return changed;
 }
 
 /* ------------------------------------------------------------------ */

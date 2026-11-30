@@ -206,7 +206,7 @@ async function submitEstimate(d, status) {
     if (status === "Sent") {
       sayE("Saving the PDF…");
       const r = await savePdf("estimate", res.estimate, res.lines);
-      msg = "Estimate " + res.estimate.label + " made" + (r.emailed ? " and emailed to you to send on." : ".");
+      msg = "Estimate " + res.estimate.label + " made" + (r.draft ? ". Your email is waiting in Gmail drafts." : r.emailed ? " and emailed to you to send on." : ".");
     }
     if (key) storeDraft(key, null);
     estBusy = false;

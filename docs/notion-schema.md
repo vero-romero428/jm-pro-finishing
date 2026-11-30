@@ -102,3 +102,8 @@ Rows of **Setting** (title) / **Value** (text):
 | Estimate terms *(upgrade)* | Prices include labour and materials. A deposit is due to start the job; the amount and payment schedule are as agreed. |
 | Estimate late payment note *(upgrade)* | Overdue balances are charged interest at 1.5% per month (18% per year). |
 | Painting price per sq ft *(upgrade)* | 3.75 |
+
+## Gmail drafts (added by `upgrade()`, Nov 30, 2026)
+
+- Invoices and Estimates get a **Gmail draft** column (text): the Gmail draft id and thread id, so the app can replace the draft and notice when it was sent.
+- New Settings rows: **Gmail drafts** (Off/On), **E-transfer email**, **Email signature** (his first name), and the templates **Email: weekly invoice subject/message**, **Email: job invoice subject/message**, **Email: estimate subject/message**. In the templates, `{client}`, `{number}`, `{week}`, `{etransfer}` and `{first_name}` are filled in.

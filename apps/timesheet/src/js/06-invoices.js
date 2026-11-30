@@ -109,8 +109,15 @@ function renderInvoiceDetail(outer) {
   if (!inv) { box.append(el("div", { class: "notice" }, "Loading…")); return; }
   if (invMsg) box.append(el("div", { class: "banner done" }, el("b", {}, invMsg)));
   box.append(statusTrack(inv));
-  // Next step: send it (Gmail drafts later), then get paid.
-  if (!isSent(inv) && inv.balance > 0.004) {
+  // Next step: send the Gmail draft (or send it another way and mark it), then get paid.
+  if (!isSent(inv) && inv.balance > 0.004 && hasDraft(inv)) {
+    const c = clientInfo(inv.client);
+    box.append(el("section", { class: "panel nextstep" },
+      el("p", { class: "hint" }, "Your email to " + (inv.client || "the client") + " is in Gmail drafts with the PDF attached. Check it and tap Send. This page updates to Sent on its own."),
+      c && c.email ? null : el("p", { class: "msg warn" }, "There's no email for " + (inv.client || "this client") + " in Notion yet, so add it in the draft's To line."),
+      el("a", { class: "btn go wide", href: GMAIL_DRAFTS, target: "_blank", rel: "noopener" }, "Open Gmail"),
+      el("button", { type: "button", class: "btn soft wide", disabled: invBusy, onclick: () => payAction("markSent", inv.id, iso(new Date())) }, invBusy ? "Saving…" : "Sent it another way? Mark as sent")));
+  } else if (!isSent(inv) && inv.balance > 0.004) {
     box.append(el("section", { class: "panel nextstep" },
       el("p", { class: "hint" }, "Check the invoice, send the PDF to " + (inv.client || "the client") + ", then tap below."),
       inv.pdf ? el("a", { class: "btn soft wide", href: inv.pdf, target: "_blank", rel: "noopener" }, "Open the PDF") : null,
@@ -232,7 +239,7 @@ function openInvoiceEditor(draft) {
   // New invoice, or changing one that's a single price: the simple form.
   if (!draft || isSimpleDraft(draft)) {
     let d, restored = false;
-    if (draft) { const l = draft.lines[0] || {}; d = { id: draft.id, client: draft.client, jobAddress: draft.jobAddress, work: [l.service, l.desc].filter(Boolean).join(l.service && l.desc ? ": " : ""), price: l.price || "", notes: draft.notes || "" }; }
+    if (draft) { const l = draft.lines[0] || {}; d = { id: draft.id, client: draft.client, email: (clientInfo(draft.client) || {}).email || "", jobAddress: draft.jobAddress, work: [l.service, l.desc].filter(Boolean).join(l.service && l.desc ? ": " : ""), price: l.price || "", notes: draft.notes || "" }; }
     else { const saved = readDraft(SIMPLE_KEY); if (saved) { d = saved; restored = true; } else d = { client: "", jobAddress: "", work: "", price: "", notes: "" }; }
     invView = { name: "edit", simple: true, draft: d, key: d.id ? null : SIMPLE_KEY, restored, confirm: false };
     if (tab !== "invoices") showTab("invoices"); else { renderInvoices(); toTop(); }
@@ -313,14 +320,16 @@ function renderSimpleEditor(outer) {
   const changed = () => { keep(); drawSums(); problem.textContent = ""; if (v.confirm) { v.confirm = false; drawActions(); } };
 
   const names = el("datalist", { id: "clientnames" }, clients.map(c => el("option", { value: c.name })));
+  const email = el("input", { type: "email", inputmode: "email", value: d.email || "", placeholder: "name@email.com", autocomplete: "off", oninput: (e) => { d.email = e.target.value; changed(); } });
   const addr = el("input", { type: "text", value: d.jobAddress, placeholder: "Street, city", autocomplete: "off", oninput: (e) => { d.jobAddress = e.target.value; changed(); } });
   const name = el("input", { type: "text", value: d.client, list: "clientnames", placeholder: "e.g. Maria Lopez", autocomplete: "off", autocapitalize: "words",
-    oninput: (e) => { d.client = e.target.value; const c = clientInfo(d.client.trim()); if (c && c.address && !d.jobAddress) { d.jobAddress = c.address; addr.value = c.address; } changed(); } });
+    oninput: (e) => { d.client = e.target.value; const c = clientInfo(d.client.trim()); if (c && c.address && !d.jobAddress) { d.jobAddress = c.address; addr.value = c.address; } if (c && c.email && !d.email) { d.email = c.email; email.value = c.email; } changed(); } });
   const work = el("textarea", { rows: "5", placeholder: "e.g. Removed stipple and refinished the living room and hallway ceilings. Primed and painted.", oninput: (e) => { d.work = e.target.value; changed(); } }, d.work);
   const price = el("input", { type: "text", inputmode: "decimal", value: d.price, placeholder: "$0.00", autocomplete: "off", class: "numin bignum", oninput: (e) => { d.price = e.target.value; changed(); } });
 
   box.append(el("section", { class: "panel form" },
     field("Client name", name), names,
+    field("Client email", email),
     field("Address", addr),
     field("Work done", work),
     field("Price before HST", price)));
@@ -345,7 +354,7 @@ function renderSimpleEditor(outer) {
         el("div", { class: "row" },
           el("button", { type: "button", class: "btn ghost", onclick: () => { v.confirm = false; drawActions(); } }, "Cancel"),
           el("button", { type: "button", class: "btn go", style: "height:52px", disabled: invBusy, onclick: () => submitInvoice({
-            id: d.id || null, client: d.client.trim(), newClient: null, jobAddress: d.jobAddress || "", notes: d.notes || "", lateTerms: false, estimateId: null,
+            id: d.id || null, client: d.client.trim(), clientEmail: (d.email || "").trim(), newClient: null, jobAddress: d.jobAddress || "", notes: d.notes || "", lateTerms: false, estimateId: null,
             lines: [{ service: "", desc: d.work.trim(), unit: "Flat", qty: "", price: d.price }]
           }) }, invBusy ? "Working…" : (existing ? "Yes, update" : "Yes, create")))));
     }
@@ -366,7 +375,7 @@ async function submitInvoice(d) {
     const r = await savePdf("invoice", res.invoice, res.lines);
     if (key) storeDraft(key, null);
     invBusy = false;
-    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.emailed ? " and the PDF emailed to you." : ".");
+    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.draft ? ". Your email is waiting in Gmail drafts." : r.emailed ? " and the PDF emailed to you." : ".");
     loadState().catch(() => {});
     openInvoice(res.invoice.id, msg);
   } catch (e) {

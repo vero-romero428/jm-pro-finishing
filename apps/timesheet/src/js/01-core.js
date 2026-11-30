@@ -169,7 +169,15 @@ TABS.forEach(t => $("tabbtn-" + t).addEventListener("click", () => {
   if (t === tab && t === "estimates") estView = { name: "list" };
   showTab(t);
 }));
-document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+// Coming back from Gmail: refresh, so an invoice he just sent shows as Sent.
+const GMAIL_DRAFTS = "https://mail.google.com/mail/#drafts";
+function hasDraft(inv) { return !!(S && S.gmailDrafts && inv && inv.gmail); }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") { flush(); return; }
+  if (pin && invoices.some(i => i.status === "Created" && hasDraft(i))) loadState().then(() => {
+    if (invDetail && invoiceById(invDetail.invoice.id)) { invDetail.invoice = invoiceById(invDetail.invoice.id); renderTab(); }
+  }).catch(() => {});
+});
 
 $("gate").addEventListener("submit", async (e) => {
   e.preventDefault();

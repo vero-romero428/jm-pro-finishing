@@ -155,7 +155,8 @@ function renderBanner() {
           el("small", {}, (sent ? "Sent to " : "Created for ") + inv.client + (when ? " · " + fmtDay(fromIso(when)) : "")))),
       el("div", { class: "owedline" }, el("div", {}, el("span", {}, owed ? "Owed" : "Paid in full"), " ", statusPill(inv)), el("b", {}, money(owed ? inv.balance : inv.total))),
       el("div", { class: "sentacts" },
-        owed && !sent ? el("button", { type: "button", class: "btn go wide", onclick: () => markSentHere(inv) }, "Mark as sent") : null,
+        owed && !sent && hasDraft(inv) ? el("a", { class: "btn go wide", href: GMAIL_DRAFTS, target: "_blank", rel: "noopener" }, "Open Gmail") : null,
+        owed && !sent && !hasDraft(inv) ? el("button", { type: "button", class: "btn go wide", onclick: () => markSentHere(inv) }, "Mark as sent") : null,
         owed && sent ? el("button", { type: "button", class: "btn go wide", onclick: () => openInvoice(inv.id, "", true) }, "Mark payment") : null,
         el("button", { type: "button", class: "btn soft wide", onclick: () => openInvoice(inv.id) }, "See invoice"))));
   });
@@ -309,13 +310,13 @@ async function submitHours() {
       inv.type = "Weekly hours"; inv.periodEnd = end;
       say("Saving PDF #" + inv.number + "…");
       const r = await savePdf("invoice", inv, inv.lines);
-      made.push({ id: inv.id, number: inv.number, emailed: r.emailed });
+      made.push({ id: inv.id, number: inv.number, emailed: r.emailed, draft: r.draft });
     }
     const wasEditing = editing;
     const sentWeek = week.weekOf;
     await loadState();
     editing = false; confirmOpen = false;
-    const info = { numbers: made.map(m => m.number), ids: made.map(m => m.id), emailed: made.some(m => m.emailed) };
+    const info = { numbers: made.map(m => m.number), ids: made.map(m => m.id), emailed: made.some(m => m.emailed), draft: made.some(m => m.draft) };
     weekInvoices = invoices.filter(i => i.weekOf === sentWeek && i.type === "Weekly hours");
     if (wasEditing) {
       justSent = Object.assign({ weekOf: sentWeek, updated: true }, info);
@@ -324,7 +325,7 @@ async function submitHours() {
       justSent = null;
       submitting = false; renderHours();
       const nums = info.numbers.map(n => "#" + n).join(", ");
-      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.emailed ? " and the PDF emailed to you." : "."));
+      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.draft ? ". Your email is waiting in Gmail drafts." : info.emailed ? " and the PDF emailed to you." : "."));
       return;
     }
   } catch (e) {

@@ -275,3 +275,5 @@ input.bignum { height: 56px; font-family: var(--display); font-size: 1.5rem; fon
 .fact span { color: var(--muted); }
 .fact b { font-weight: 500; text-align: right; min-width: 0; }
 .panel td .hint { white-space: pre-line; }
+
+a.btn { display: grid; place-items: center; text-align: center; text-decoration: none; }

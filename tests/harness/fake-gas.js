@@ -217,10 +217,31 @@ function makeGlobals(notion, opts) {
   const mail = [];
   const log = [];
 
+  // Fake Gmail: drafts live in threads; _send(draftId) turns a draft into a sent message.
+  const gmail = (() => {
+    const drafts = {}, threads = {};
+    return {
+      _drafts: drafts, _threads: threads,
+      createDraft: (to, subject, body, opts) => {
+        const id = 'r' + uid().slice(0, 8), tid = 't' + uid().slice(0, 8);
+        const msg = { isDraft: () => true, getDate: () => new Date(), getThread: () => ({ getId: () => tid }) };
+        threads[tid] = { msgs: [msg] };
+        drafts[id] = { id, to, subject, body, opts, tid, deleted: false };
+        return { getId: () => id, getMessage: () => msg };
+      },
+      getDraft: id => {
+        const d = drafts[id]; if (!d || d.deleted) throw new Error('no draft');
+        return { deleteDraft: () => { d.deleted = true; delete threads[d.tid]; } };
+      },
+      getThreadById: tid => threads[tid] ? { getMessages: () => threads[tid].msgs } : null,
+      _send: (id, date) => { const d = drafts[id]; d.deleted = true; threads[d.tid].msgs = [{ isDraft: () => false, getDate: () => date || new Date() }]; }
+    };
+  })();
+
   const blob = (bytes, type, name) => ({ bytes, type, name, getBytes: () => bytes, getName: () => name });
 
   return {
-    _mail: mail, _drive: drive, _log: log, _props: store, _cache: cache,
+    _mail: mail, _gmail: gmail, _drive: drive, _log: log, _props: store, _cache: cache,
     console,
     PropertiesService: { getScriptProperties: () => ({
       getProperty: k => (k in store ? store[k] : null),
@@ -259,6 +280,7 @@ function makeGlobals(notion, opts) {
       getFileById: fid => { const f = drive.files[fid]; if (!f) throw new Error('no file'); return { setTrashed: t => { f.trashed = !!t; } }; }
     },
     MailApp: { sendEmail: m => mail.push(m) },
+    GmailApp: gmail,
     HtmlService: { createHtmlOutputFromFile: () => ({ setTitle() { return this; }, addMetaTag() { return this; }, setXFrameOptionsMode() { return this; } }), XFrameOptionsMode: { ALLOWALL: 1 } }
   };
   function resp(code, json) { return { getResponseCode: () => code, getContentText: () => JSON.stringify(json) }; }

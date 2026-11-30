@@ -28,9 +28,10 @@ async function saveClientIfNew(d) {
   const name = draftClientName(d);
   if (!name) throw new Error("NO_CLIENT");
   const known = clientInfo(name);
-  if (!known || d.newClient || (!known.address && d.jobAddress)) {
+  const email = (d.newClient && d.newClient.email) || d.clientEmail || "";
+  if (!known || d.newClient || (!known.address && d.jobAddress) || (email && known.email !== email)) {
     const c = d.newClient || {};
-    clients = await run("saveClient", pin, { name, email: c.email || "", phone: c.phone || "", address: (!known || !known.address) ? d.jobAddress : "", billing: "By the job" });
+    clients = await run("saveClient", pin, { name, email, phone: c.phone || "", address: (!known || !known.address) ? d.jobAddress : "", billing: "By the job" });
   }
   d.client = name; d.newClient = null;
 }

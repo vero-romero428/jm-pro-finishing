@@ -283,3 +283,50 @@ test('before upgrade, the new code says to run upgrade', () => {
   const app = loadScript(CODE, notion, g);
   assert.throws(() => app.getState('1234'), /choose upgrade in the function menu/);
 });
+
+test('Gmail drafts: off by default, then a draft to the client, marked Sent once he sends it', () => {
+  const { app, pin, notion, g } = freshInstall(CODE);
+  const PDF = 'JVBERi0xLjQK';   // "%PDF-1.4"
+  app.saveWeek(pin, MON, [job(0, 8), job(1, 8)]);
+  const week = plain(app.submitWeek(pin, MON, [job(0, 8), job(1, 8)], TODAY)).invoices[0];
+
+  // Off: nothing in Gmail.
+  let r = plain(app.attachPdf(pin, 'invoice', week.id, PDF, 'INVOICE_162.pdf'));
+  assert.equal(r.draft, false);
+  assert.equal(Object.keys(g._gmail._drafts).length, 0);
+
+  // On, with the client's email, e-transfer address (taken from "How to pay") and signature.
+  setSetting(notion, 'Gmail drafts', 'On');
+  setSetting(notion, 'Email signature', 'Sam');
+  app.saveClient(pin, { name: 'Stipple Be Gone', email: 'billing@example.com' });
+  Object.keys(g._cache).forEach(k => delete g._cache[k]);   // settings are cached for 10 minutes
+  r = plain(app.attachPdf(pin, 'invoice', week.id, PDF, 'INVOICE_162.pdf'));
+  assert.equal(r.draft, true);
+  assert.equal(r.draftTo, 'billing@example.com');
+  const d1 = Object.values(g._gmail._drafts)[0];
+  assert.equal(d1.subject, 'Invoice #162 for the week of Nov 16');
+  assert.equal(d1.body, "Hi Stipple Be Gone,\n\nHere's my invoice for this week.\n\nPlease send an e-transfer to owner@example.com.\n\nThanks,\nSam");
+  assert.equal(d1.opts.attachments.length, 1);
+  assert.match(d1.opts.htmlBody, /^<p>Hi Stipple Be Gone,<\/p>/);
+
+  // Making the PDF again replaces the draft instead of adding a second one.
+  plain(app.attachPdf(pin, 'invoice', week.id, PDF, 'INVOICE_162.pdf'));
+  const live = Object.values(g._gmail._drafts).filter(d => !d.deleted);
+  assert.equal(live.length, 1);
+  assert.notEqual(live[0].id, d1.id);
+  assert.equal(plain(app.getInvoice(pin, week.id)).invoice.status, 'Created');
+
+  // He sends it from Gmail: the app notices and marks it Sent on that day.
+  g._gmail._send(live[0].id, new Date(2026, 11, 1, 9, 30));
+  const after = plain(app.getInvoice(pin, week.id)).invoice;
+  assert.equal(after.status, 'Sent');
+  assert.equal(after.sentOn, '2026-12-01');
+
+  // A one-off job for a client with no email: the draft is made with no To, job wording.
+  const job1 = plain(app.saveInvoice(pin, { client: 'Maria Lopez', lines: [{ desc: 'Ceilings', unit: 'Flat', price: 1000 }] }, TODAY)).invoice;
+  r = plain(app.attachPdf(pin, 'invoice', job1.id, PDF, 'INVOICE_163.pdf'));
+  assert.equal(r.draftTo, '');
+  const d2 = Object.values(g._gmail._drafts).find(d => !d.deleted && d.subject !== d1.subject);
+  assert.equal(d2.subject, 'Your invoice from JM Pro Finishing');
+  assert.ok(!/[{}]/.test(d2.body));
+});
