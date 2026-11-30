@@ -1,0 +1,428 @@
+<title>Invoice Flow Copy</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: the invoice flow as a row of app screens (stacked on a phone); every word is tap-to-edit. Tokens match the JM Pro app. */
+:root {
+  --navy: #0e3440; --green: #33b468; --bright: #35eb7d; --lime: #c4f25a;
+  --page: #e8eeec; --bg: #f3f6f5; --surface: #ffffff; --sunk: #eef3f2; --line: #e3eae8; --field-line: #dfe7e5;
+  --fg: #0d2129; --muted: #667a80; --mark: #1b7a43; --mark-soft: #e2f6e8; --warn: #9a5a00; --warn-soft: #fdf0d8;
+  --edited: rgba(196, 242, 90, .45); --hover: rgba(53, 235, 125, .16); --chip: #0e3440; --chip-fg: #ffffff;
+  --hero: radial-gradient(85% 120% at 110% 0%, rgba(196,242,90,.75) 0%, rgba(150,225,80,.35) 35%, rgba(196,242,90,0) 70%),
+          linear-gradient(120deg, #0e3440 0%, #0f4a45 40%, #17734c 75%, #3fa34f 100%);
+  --cta: linear-gradient(105deg, #33b468 0%, #35eb7d 55%, #c4f25a 100%); --cta-fg: #08262f;
+  --display: "Archivo", "Arial", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --page: #04141a; --bg: #071c23; --surface: #0f2a33; --sunk: #16353f; --line: #1f414c; --field-line: #2a4f5b;
+    --fg: #e8f2f2; --muted: #93b0b6; --mark: #5ff09a; --mark-soft: #123b2a; --warn: #f0b264; --warn-soft: #3a2a14;
+    --edited: rgba(196, 242, 90, .28); --hover: rgba(53, 235, 125, .14); --chip: #c4f25a; --chip-fg: #08262f; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --page: #04141a; --bg: #071c23; --surface: #0f2a33; --sunk: #16353f; --line: #1f414c; --field-line: #2a4f5b;
+  --fg: #e8f2f2; --muted: #93b0b6; --mark: #5ff09a; --mark-soft: #123b2a; --warn: #f0b264; --warn-soft: #3a2a14;
+  --edited: rgba(196, 242, 90, .28); --hover: rgba(53, 235, 125, .14); --chip: #c4f25a; --chip-fg: #08262f; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 64px; }
+.top { max-width: 1180px; margin: 0 auto 22px; display: grid; gap: 10px; }
+.top h1 { margin: 0; font-family: var(--display); font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; text-wrap: balance; }
+.top p { margin: 0; color: var(--muted); max-width: 62ch; }
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tbtn { height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--field-line); background: var(--surface); color: var(--fg); font: inherit; font-weight: 500; cursor: pointer; }
+.tbtn[aria-pressed="true"] { background: var(--chip); color: var(--chip-fg); border-color: transparent; }
+.status { font-size: .85rem; color: var(--muted); }
+
+.stage { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); gap: 28px 22px; align-items: start; }
+.screen { display: grid; gap: 10px; min-width: 0; }
+.screen > h2 { margin: 0 4px; font-size: .8rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.phone { background: var(--bg); border-radius: 28px; overflow: hidden; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -24px rgba(14,52,64,.45); }
+.hero { background: var(--hero); color: #fff; padding: 18px 18px 40px; }
+.hero .eyebrow { font-size: .85rem; color: rgba(255,255,255,.75); }
+.hero .t { font-family: var(--display); font-size: 1.6rem; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2px; }
+.hero .s { font-size: .9rem; color: rgba(255,255,255,.8); margin-top: 2px; }
+.sheet { background: var(--bg); border-radius: 24px 24px 0 0; margin-top: -24px; padding: 14px 12px 16px; display: grid; gap: 10px; }
+.card { background: var(--surface); border-radius: 16px; padding: 12px 14px; display: grid; gap: 8px; }
+.card.rows { gap: 0; padding: 2px 14px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 0; }
+.row + .row { border-top: 1px solid var(--line); }
+.row > :first-child { color: var(--muted); }
+.row b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.row.total > :first-child { color: var(--fg); font-weight: 600; }
+.row.total b { font-family: var(--display); font-size: 1.2rem; }
+.label { font-size: .82rem; font-weight: 500; color: var(--muted); margin: 4px 6px -4px; }
+.btn { min-height: 48px; border-radius: 14px; display: grid; place-items: center; text-align: center; padding: 8px 14px; font-weight: 600; background: var(--sunk); color: var(--fg); }
+.btn.go { background: var(--cta); color: var(--cta-fg); }
+.btn.ghost { background: var(--surface); border: 1px solid var(--field-line); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.banner { background: var(--surface); border-radius: 14px; padding: 12px 14px; color: var(--mark); font-weight: 600; }
+.banner.warn { color: var(--warn); background: var(--warn-soft); font-weight: 500; }
+.confirm { background: var(--sunk); border-radius: 14px; padding: 12px; display: grid; gap: 10px; }
+.msg { font-size: .88rem; color: var(--muted); }
+.msg.warn { color: var(--warn); }
+.hint { font-size: .88rem; color: var(--muted); }
+.link { color: var(--mark); font-weight: 500; font-size: .9rem; }
+.link.muted { color: var(--muted); text-align: center; }
+.track { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; gap: 4px; }
+.track .dot { width: 24px; height: 24px; border-radius: 50%; margin: 0 auto 4px; border: 2px solid var(--field-line); }
+.track .on .dot { background: linear-gradient(135deg, #35eb7d, #c4f25a); border: 0; }
+.track b { display: block; font-size: .85rem; font-weight: 600; }
+.track small { color: var(--muted); font-size: .75rem; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.pill.sent { background: var(--warn-soft); color: var(--warn); }
+.pill.paid { background: var(--mark-soft); color: var(--mark); }
+.pill.late { background: var(--warn); color: var(--surface); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.field { display: grid; gap: 4px; }
+.field > span:first-child { font-size: .8rem; font-weight: 500; color: var(--muted); }
+.input { min-height: 42px; border-radius: 10px; border: 1px solid var(--field-line); background: var(--sunk); padding: 10px; color: var(--muted); }
+.big { font-family: var(--display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.owed { display: flex; justify-content: space-between; align-items: baseline; }
+.sent-head { background: var(--hero); color: #fff; border-radius: 14px 14px 0 0; margin: -12px -14px 0; padding: 12px 14px; display: grid; gap: 2px; }
+.sent-head small { color: rgba(255,255,255,.8); }
+.mail { background: var(--surface); border-radius: 16px; padding: 14px; display: grid; gap: 8px; font-size: .92rem; }
+.mail .from { color: var(--muted); font-size: .8rem; }
+.mail .subj { font-weight: 600; }
+.note { font-size: .78rem; color: var(--muted); margin: 0 6px; }
+
+/* editable text */
+.c { border-radius: 4px; cursor: text; outline: none; transition: background-color .15s; }
+.c:hover { background: var(--hover); }
+.c:focus { background: var(--surface); color: var(--fg); box-shadow: 0 0 0 2px var(--green); }
+.c.changed { background: var(--edited); }
+.hero .c.changed, .sent-head .c.changed { background: rgba(196, 242, 90, .35); }
+.showids .c::before { content: attr(data-id); display: inline-block; font: 600 .62rem/1 var(--body); background: var(--chip); color: var(--chip-fg); border-radius: 4px; padding: 2px 4px; margin-right: 4px; vertical-align: 2px; }
+.btn .c:focus { color: var(--fg); }
+
+.changes { max-width: 1180px; margin: 36px auto 0; display: grid; gap: 10px; }
+.changes h2 { margin: 0; font-family: var(--display); font-size: 1.2rem; font-weight: 600; }
+.chg { background: var(--surface); border-radius: 14px; padding: 12px 14px; display: grid; grid-template-columns: auto 1fr auto; gap: 4px 12px; align-items: start; }
+.chg .id { font-weight: 700; font-size: .8rem; background: var(--chip); color: var(--chip-fg); border-radius: 6px; padding: 2px 6px; }
+.chg .was { color: var(--muted); text-decoration: line-through; font-size: .88rem; min-width: 0; }
+.chg .now { grid-column: 2; min-width: 0; }
+.chg button { grid-row: 1 / span 2; grid-column: 3; }
+.empty { color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .c { transition: none; } }
+</style>
+
+<header class="top">
+  <h1>Invoice flow copy</h1>
+  <p>Every screen Julian sees from "Create invoice" to "Paid". Tap any text to change it, then tap away. Changed text turns lime and is saved for Claude to apply. Grey example values like $889.88 are filled in by the app.</p>
+  <div class="tools">
+    <button class="tbtn" id="ids" type="button" aria-pressed="false">Show labels</button>
+    <span class="status" id="status" role="status">Loading your changes…</span>
+  </div>
+</header>
+
+<main class="stage" id="stage">
+
+  <!-- A -->
+  <section class="screen" aria-label="Hours, end of the week">
+    <h2>1 · Hours, end of the week</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">Hours · Stipple Be Gone</div><div class="t">This week</div><div class="s">Nov 23 – 27</div></div>
+      <div class="sheet">
+        <div class="label"><span class="c" data-id="A1">Week total</span></div>
+        <div class="card rows">
+          <div class="row"><span class="c" data-id="A2a">Hours</span><b>29 hrs</b></div>
+          <div class="row"><span>29 hrs × $35.00</span><b>$1,015.00</b></div>
+          <div class="row"><span class="c" data-id="A2b">HST 13%</span><b>$131.95</b></div>
+          <div class="row total"><span class="c" data-id="A2c">Total</span><b>$1,146.95</b></div>
+        </div>
+        <div class="btn go"><span class="c" data-id="A4">Create invoice</span></div>
+        <p class="note">After tapping it:</p>
+        <div class="confirm">
+          <div><span class="c" data-id="A5">Make the invoice for 29 hrs to Stipple Be Gone? The PDF is saved and emailed to you.</span> <span class="c" data-id="A6">The week isn't over yet. You can't add hours after this unless you change them.</span></div>
+          <div class="two"><div class="btn ghost"><span class="c" data-id="A7a">Cancel</span></div><div class="btn go"><span class="c" data-id="A7b">Yes, create</span></div></div>
+        </div>
+        <div class="msg"><span class="c" data-id="A8a">Saving hours…</span> → <span class="c" data-id="A8b">Making the invoice…</span> → <span class="c" data-id="A8c">Saving PDF #163…</span></div>
+        <div class="msg warn">If it fails: <span class="c" data-id="A9">Nothing was lost — your hours are saved. Press submit again.</span></div>
+        <div class="hint">No hours yet: <span class="c" data-id="A3">Add your hours above. When the week's done, make the invoice here.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B -->
+  <section class="screen" aria-label="Invoice just created">
+    <h2>2 · Invoice, just created</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">‹ <span class="c" data-id="B2">Invoices</span></div><div class="t">Invoice #163</div><div class="s">Stipple Be Gone · $889.88</div></div>
+      <div class="sheet">
+        <div class="banner"><span class="c" data-id="B1">Invoice #163 created and the PDF emailed to you. Check it, then send it to the client.</span></div>
+        <div class="card track">
+          <div class="on"><div class="dot"></div><b class="c" data-id="B3a">Created</b><small>Nov 30</small></div>
+          <div><div class="dot"></div><b class="c" data-id="B3b">Sent</b><small>&nbsp;</small></div>
+          <div><div class="dot"></div><b class="c" data-id="B3c">Paid</b><small>&nbsp;</small></div>
+        </div>
+        <div class="card">
+          <div class="hint"><span class="c" data-id="B4">Check the invoice, send the PDF to Stipple Be Gone, then tap below.</span></div>
+          <div class="btn"><span class="c" data-id="B5a">Open the PDF</span></div>
+          <div class="btn go"><span class="c" data-id="B5b">Mark as sent</span></div>
+        </div>
+        <div class="card rows">
+          <div class="row"><span class="c" data-id="B6a">Client</span><b>Stipple Be Gone</b></div>
+          <div class="row"><span class="c" data-id="B6b">Issued</span><b>Nov 30, 2026</b></div>
+          <div class="row"><span class="c" data-id="B6c">Due</span><b>Dec 30, 2026</b></div>
+          <div class="row"><span class="c" data-id="B6d">Status</span><span class="pill"><span class="c" data-id="G1a">Created</span></span></div>
+        </div>
+        <div class="card"><b><span class="c" data-id="B7a">Week of</span> Nov 23</b><div class="hint">One-off invoices: <span class="c" data-id="B7b">What's billed</span></div></div>
+        <div class="card">
+          <div class="owed"><b class="c" data-id="B8a">Payments</b><span class="hint"><span class="c" data-id="B8b">Still owed:</span> <b>$889.88</b></span></div>
+          <div class="hint"><span class="c" data-id="B8c">No payments yet.</span> <span class="c" data-id="B8d">Once it's sent, you can record payments here.</span></div>
+        </div>
+        <div class="two"><div class="btn ghost"><span class="c" data-id="B9a">View PDF</span></div><div class="btn ghost"><span class="c" data-id="B9b">See the hours</span></div></div>
+        <div class="two"><div class="btn ghost"><span class="c" data-id="B9c">Change invoice</span></div><div class="btn ghost"><span class="c" data-id="B9d">Open in Notion</span></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C -->
+  <section class="screen" aria-label="After marking as sent">
+    <h2>3 · After "Mark as sent"</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">‹ Invoices</div><div class="t">Invoice #163</div><div class="s">Stipple Be Gone · $889.88</div></div>
+      <div class="sheet">
+        <div class="banner"><span class="c" data-id="C1">Marked as sent. Tap Got paid when the money comes in.</span></div>
+        <div class="card track">
+          <div class="on"><div class="dot"></div><b>Created</b><small>Nov 30</small></div>
+          <div class="on"><div class="dot"></div><b>Sent</b><small>Nov 30</small></div>
+          <div><div class="dot"></div><b>Paid</b><small>&nbsp;</small></div>
+        </div>
+        <div class="card">
+          <div class="owed"><span class="hint c" data-id="C3a">Owed</span><span class="big">$889.88</span></div>
+          <div class="btn go"><span class="c" data-id="C3b">Got paid</span></div>
+        </div>
+        <div class="card rows"><div class="row"><span>Status</span><span class="pill sent"><span class="c" data-id="G1b">Sent · due</span> Dec 30</span></div></div>
+        <div class="link muted"><span class="c" data-id="C2">Not sent yet? Undo</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- D -->
+  <section class="screen" aria-label="Getting paid">
+    <h2>4 · Got paid</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">‹ Invoices</div><div class="t">Invoice #163</div><div class="s">Stipple Be Gone · $889.88</div></div>
+      <div class="sheet">
+        <div class="card">
+          <b>Payments</b>
+          <div class="confirm">
+            <div class="field"><span class="c" data-id="D1a">How much</span><div class="input"><span class="c" data-id="D1b">Paid in full</span> ($889.88) ▾</div></div>
+            <div class="hint">Other choice in the list: <span class="c" data-id="D1c">Part payment</span> → shows <span class="c" data-id="D1d">Amount</span></div>
+            <div class="field"><span class="c" data-id="D1e">Date paid</span><div class="input">2026-11-30</div></div>
+            <div class="two"><div class="btn ghost"><span class="c" data-id="D2a">Cancel</span></div><div class="btn go"><span class="c" data-id="D2b">Save</span></div></div>
+          </div>
+          <div class="msg warn"><span class="c" data-id="D3a">Enter how much you got paid.</span></div>
+          <div class="msg warn"><span class="c" data-id="D3b">That's more than what's owed ($889.88). Check the amount.</span></div>
+        </div>
+        <p class="note">After saving:</p>
+        <div class="banner"><span class="c" data-id="D4a">Paid in full. Nice.</span></div>
+        <div class="banner"><span class="c" data-id="D4b">Payment saved. $389.88 still owed.</span></div>
+        <div class="card">
+          <div class="owed"><b>Payments</b><span class="hint c" data-id="D5">Paid in full</span></div>
+          <div class="owed"><span>Nov 30</span><span><b>$889.88</b> <span class="hint">Remove</span></span></div>
+          <div class="link muted"><span class="c" data-id="D6">Mark as not paid</span></div>
+          <div class="confirm">
+            <div><span class="c" data-id="D7a">Mark invoice #163 as not paid? The payments recorded on it are removed (they stay in Notion's trash for 30 days).</span></div>
+            <div class="two"><div class="btn ghost">Cancel</div><div class="btn"><span class="c" data-id="D7b">Yes, not paid</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- E -->
+  <section class="screen" aria-label="Hours tab, sent week">
+    <h2>5 · Hours, a sent week</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">Hours · Stipple Be Gone</div><div class="t">Last week</div><div class="s">Nov 16 – 20</div></div>
+      <div class="sheet">
+        <div class="card">
+          <div class="sent-head"><b>Invoice #162</b><small><span class="c" data-id="E1a">Sent to</span> Stipple Be Gone · Fri, Nov 20</small></div>
+          <div class="owed" style="padding-top:8px"><span class="hint"><span class="c" data-id="E2">Owed</span> <span class="pill sent">Sent · due Dec 20</span></span><span class="big">$1,582.00</span></div>
+          <div class="btn go"><span class="c" data-id="E3a">Got paid</span></div>
+          <div class="btn"><span class="c" data-id="E3b">See invoice</span></div>
+          <div class="hint">Before it's sent the heading says "<span class="c" data-id="E1b">Created for</span> Stipple Be Gone" and the button says "<span class="c" data-id="E3c">Mark as sent</span>".</div>
+        </div>
+        <div class="hint" style="text-align:center"><span class="c" data-id="E4a">These hours are locked.</span> <span class="link"><span class="c" data-id="E4b">Change hours</span></span></div>
+        <p class="note">After tapping Change hours:</p>
+        <div class="banner warn"><span class="c" data-id="E5">Changing sent hours. Press Update invoice at the bottom when you're done so the invoice and PDF match.</span></div>
+        <div class="btn go"><span class="c" data-id="E6a">Update invoice #162</span></div>
+        <div class="confirm"><span class="c" data-id="E6b">Update the invoice for 40 hrs to Stipple Be Gone? The PDF is replaced with the corrected one.</span>
+          <div class="two"><div class="btn ghost">Cancel</div><div class="btn go"><span class="c" data-id="E6c">Yes, update</span></div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- F -->
+  <section class="screen" aria-label="New one-off invoice">
+    <h2>6 · New invoice (one-off job)</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow">‹ Invoices</div><div class="t c" data-id="F1a">New invoice</div><div class="s"><span class="c" data-id="F1b">Will be</span> #164</div></div>
+      <div class="sheet">
+        <div class="banner warn"><span class="c" data-id="F2a">Picking up where you left off.</span> <span class="c" data-id="F2b">Start over</span></div>
+        <div class="card">
+          <div class="field"><span class="c" data-id="F3a">Client name</span><div class="input c" data-id="F3b">e.g. Maria Lopez</div></div>
+          <div class="field"><span class="c" data-id="F3c">Address</span><div class="input c" data-id="F3d">Street, city</div></div>
+          <div class="field"><span class="c" data-id="F3e">Work done</span><div class="input c" data-id="F3f">e.g. Removed stipple and refinished the living room and hallway ceilings. Primed and painted.</div></div>
+          <div class="field"><span class="c" data-id="F3g">Price before HST</span><div class="input">$0.00</div></div>
+        </div>
+        <div class="label"><span class="c" data-id="F4">Total</span></div>
+        <div class="card rows">
+          <div class="row"><span class="c" data-id="F4a">Price</span><b>$1,850.00</b></div>
+          <div class="row"><span>HST 13%</span><b>$240.50</b></div>
+          <div class="row total"><span>Total</span><b>$2,090.50</b></div>
+        </div>
+        <div class="msg warn"><span class="c" data-id="F6a">Add the client's name.</span> / <span class="c" data-id="F6b">Say what work was done.</span> / <span class="c" data-id="F6c">Add the price.</span></div>
+        <div class="btn go"><span class="c" data-id="F5">Create invoice</span></div>
+        <div class="confirm"><span class="c" data-id="F7a">Create invoice #164 for Maria Lopez, $2,090.50 with HST? The PDF is saved and emailed to you to check.</span>
+          <div class="two"><div class="btn ghost">Cancel</div><div class="btn go"><span class="c" data-id="F7b">Yes, create</span></div></div></div>
+        <div class="hint">Changing one: <span class="c" data-id="F8a">Change invoice</span> · <span class="c" data-id="F8b">same number, new PDF</span> · <span class="c" data-id="F8c">Save &amp; make new PDF</span> · <span class="c" data-id="F8d">Invoice #164 updated and the PDF emailed to you.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- H + G -->
+  <section class="screen" aria-label="Invoices list">
+    <h2>7 · Invoices list</h2>
+    <div class="phone">
+      <div class="hero"><div class="eyebrow c" data-id="H1a">Invoices</div><div class="t">$2,471.88</div><div class="s"><span class="c" data-id="H1b">Owed to you</span> · 1 <span class="c" data-id="H1c">overdue</span></div></div>
+      <div class="sheet">
+        <div class="btn go"><span class="c" data-id="H2a">+ New invoice</span></div>
+        <div class="card" style="grid-template-columns:repeat(3,1fr);text-align:center;padding:6px">
+          <span class="c" data-id="H2b">Unpaid (2)</span><span class="c" data-id="H2c">Paid</span><span class="c" data-id="H2d">All</span>
+        </div>
+        <div class="label">November 2026</div>
+        <div class="card rows">
+          <div class="row"><span style="color:var(--fg);font-weight:600">#163 · Stipple Be Gone</span><b>$889.88</b></div>
+          <div class="row"><span>Week of Nov 23 · 22.5 hrs</span><span class="pill sent">Sent · due Dec 30</span></div>
+        </div>
+        <p class="note">Status tags:</p>
+        <div class="tags">
+          <span class="pill">Created</span><span class="pill sent">Sent · due Dec 30</span>
+          <span class="pill late"><span class="c" data-id="G1c">Overdue</span></span>
+          <span class="pill sent">$500.00 <span class="c" data-id="G1d">left</span></span>
+          <span class="pill paid"><span class="c" data-id="G1e">Paid</span> Nov 30</span>
+        </div>
+        <p class="note">When nothing is owed:</p>
+        <div class="hint"><span class="c" data-id="H1d">All paid up</span> · <span class="c" data-id="H1e">Nothing waiting to be paid</span></div>
+        <p class="note">Empty lists:</p>
+        <div class="hint"><span class="c" data-id="H3a">No invoices yet. Create one from the Hours tab, or tap + New invoice for a job.</span></div>
+        <div class="hint"><span class="c" data-id="H3b">Nothing waiting to be paid.</span> / <span class="c" data-id="H3c">No invoices here.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- I + J -->
+  <section class="screen" aria-label="Email and errors">
+    <h2>8 · Email copy and errors</h2>
+    <div class="mail">
+      <div class="from">To you, with the PDF attached</div>
+      <div class="subj"><span class="c" data-id="I1">Invoice #163 — JM Pro Finishing (Stipple Be Gone)</span></div>
+      <div><span class="c" data-id="I2a">Invoice #163 for Stipple Be Gone is attached.</span></div>
+      <div><span class="c" data-id="I2b">Total:</span> $889.88<br><span class="c" data-id="I2c">Due:</span> 2026-12-30</div>
+    </div>
+    <div class="card">
+      <b>Errors (anywhere)</b>
+      <div class="msg warn"><span class="c" data-id="J1">No connection. Check your signal and try again.</span></div>
+      <div class="msg warn"><span class="c" data-id="J2">Something went wrong saving to Notion. Try again in a moment.</span></div>
+      <div class="msg warn"><span class="c" data-id="J3">There are no hours to submit for this week.</span></div>
+    </div>
+  </section>
+</main>
+
+<section class="changes" aria-labelledby="chh">
+  <h2 id="chh">Your changes</h2>
+  <div id="list"><p class="empty">Nothing changed yet. Tap any text above to edit it.</p></div>
+</section>
+
+<script>
+(function () {
+  const spans = [...document.querySelectorAll(".c")];
+  const original = {};
+  const edits = {};               // id -> text
+  let db = null, store = null;
+  const LS = "jmpro:copy-edits";
+  const status = document.getElementById("status");
+
+  spans.forEach(s => {
+    original[s.dataset.id] = s.textContent;
+    s.setAttribute("contenteditable", "true");
+    s.setAttribute("spellcheck", "true");
+    s.setAttribute("role", "textbox");
+    s.setAttribute("aria-label", "Text " + s.dataset.id);
+    s.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); s.blur(); } if (e.key === "Escape") { s.textContent = edits[s.dataset.id] ?? original[s.dataset.id]; s.blur(); } });
+    s.addEventListener("paste", e => { e.preventDefault(); const t = (e.clipboardData || window.clipboardData).getData("text"); document.execCommand("insertText", false, t.replace(/\s+/g, " ")); });
+    s.addEventListener("blur", () => save(s.dataset.id, s.textContent.replace(/\s+/g, " ").trim()));
+  });
+
+  function paint() {
+    spans.forEach(s => {
+      const id = s.dataset.id, txt = edits[id] ?? original[id];
+      if (document.activeElement !== s && s.textContent !== txt) s.textContent = txt;
+      s.classList.toggle("changed", id in edits);
+    });
+    const list = document.getElementById("list");
+    list.textContent = "";
+    const ids = Object.keys(edits).sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    if (!ids.length) { const p = document.createElement("p"); p.className = "empty"; p.textContent = "Nothing changed yet. Tap any text above to edit it."; list.append(p); return; }
+    ids.forEach(id => {
+      const row = document.createElement("div"); row.className = "chg";
+      const tag = document.createElement("span"); tag.className = "id"; tag.textContent = id;
+      const was = document.createElement("span"); was.className = "was"; was.textContent = original[id] || "";
+      const now = document.createElement("span"); now.className = "now"; now.textContent = edits[id] === "" ? "(removed)" : edits[id];
+      const undo = document.createElement("button"); undo.type = "button"; undo.className = "tbtn"; undo.textContent = "Undo";
+      undo.addEventListener("click", () => save(id, original[id]));
+      row.append(tag, was, undo, now);
+      list.append(row);
+    });
+  }
+
+  async function save(id, text) {
+    const same = text === original[id];
+    if (same ? !(id in edits) : edits[id] === text) { paint(); return; }
+    if (same) delete edits[id]; else edits[id] = text;
+    paint();
+    try {
+      if (store) {
+        const ref = store.collection("copy").doc(id);
+        if (same) await ref.delete(); else await ref.set({ id, text, was: original[id], at: new Date().toISOString() });
+        status.textContent = "Saved. Claude can see your changes.";
+      } else {
+        localStorage.setItem(LS, JSON.stringify(edits));
+        status.textContent = "Saved on this device only. Copy your changes below into the chat.";
+      }
+    } catch (e) {
+      status.textContent = "Couldn't save that change. Try again.";
+    }
+  }
+
+  document.getElementById("ids").addEventListener("click", e => {
+    const on = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(on));
+    document.body.classList.toggle("showids", on);
+  });
+
+  try { Object.assign(edits, JSON.parse(localStorage.getItem(LS) || "{}")); } catch (e) {}
+  paint();
+
+  const timer = setTimeout(() => { if (!store) status.textContent = "Changes save on this device only."; }, 10000);
+  (async () => {
+    try { db = window.claude && await window.claude.use("db"); } catch (e) { db = null; }
+    if (!db) { clearTimeout(timer); status.textContent = "Changes save on this device only."; return; }
+    store = db;
+    db.collection("copy").onSnapshot(snap => {
+      clearTimeout(timer);
+      for (const k of Object.keys(edits)) delete edits[k];
+      snap.docs.forEach(d => { const v = d.data(); if (v && typeof v.text === "string" && d.id in original) edits[d.id] = v.text; });
+      paint();
+      status.textContent = Object.keys(edits).length ? Object.keys(edits).length + " changes saved. Claude can see them." : "Ready. Changes save automatically.";
+    }, () => { clearTimeout(timer); status.textContent = "Couldn't load saved changes. Edits will still try to save."; });
+  })();
+})();
+</script>
