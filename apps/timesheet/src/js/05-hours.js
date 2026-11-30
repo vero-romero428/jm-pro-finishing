@@ -156,7 +156,7 @@ function renderBanner() {
       el("div", { class: "owedline" }, el("div", {}, el("span", {}, owed ? "Owed" : "Paid in full"), " ", statusPill(inv)), el("b", {}, money(owed ? inv.balance : inv.total))),
       el("div", { class: "sentacts" },
         owed && !sent ? el("button", { type: "button", class: "btn go wide", onclick: () => markSentHere(inv) }, "Mark as sent") : null,
-        owed && sent ? el("button", { type: "button", class: "btn go wide", onclick: () => openInvoice(inv.id, "", true) }, "Got paid") : null,
+        owed && sent ? el("button", { type: "button", class: "btn go wide", onclick: () => openInvoice(inv.id, "", true) }, "Mark payment") : null,
         el("button", { type: "button", class: "btn soft wide", onclick: () => openInvoice(inv.id) }, "See invoice"))));
   });
 }
@@ -324,7 +324,7 @@ async function submitHours() {
       justSent = null;
       submitting = false; renderHours();
       const nums = info.numbers.map(n => "#" + n).join(", ");
-      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.emailed ? " and the PDF emailed to you." : ".") + " Check it, then send it to the client.");
+      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.emailed ? " and the PDF emailed to you." : "."));
       return;
     }
   } catch (e) {

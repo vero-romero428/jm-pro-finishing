@@ -123,7 +123,7 @@ function renderInvoiceDetail(outer) {
       el("button", { type: "button", class: "btn go wide", onclick: () => {
         pay = { full: true, amount: "", date: iso(new Date()) }; renderInvoices();
         setTimeout(() => { const f = $("tab-invoices").querySelector(".confirm"); f && f.scrollIntoView({ block: "center" }); }, 0);
-      } }, "Got paid")));
+      } }, "Mark payment")));
   }
 
   box.append(el("section", { class: "panel facts" },
@@ -217,7 +217,7 @@ async function payAction(fn, ...args) {
     invDetail = d; upsert(invoices, d.invoice);
     pay = null; unpayConfirm = false;
     invMsg = fn === "addPayment" ? (d.invoice.balance <= 0.004 ? "Paid in full. Nice." : "Payment saved. " + money(d.invoice.balance) + " still owed.")
-      : fn === "markSent" ? "Marked as sent. Tap Got paid when the money comes in." : "";
+      : fn === "markSent" ? "Marked as sent. Tap \"Mark payment\" when the money comes in." : "";
     renderBadges();
   } catch (e) { showNotice(errText(e)); }
   finally { invBusy = false; renderInvoices(); }
@@ -366,7 +366,7 @@ async function submitInvoice(d) {
     const r = await savePdf("invoice", res.invoice, res.lines);
     if (key) storeDraft(key, null);
     invBusy = false;
-    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.emailed ? " and the PDF emailed to you." : ".") + (d.id ? "" : " Check it, then send it to the client.");
+    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.emailed ? " and the PDF emailed to you." : ".");
     loadState().catch(() => {});
     openInvoice(res.invoice.id, msg);
   } catch (e) {

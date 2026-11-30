@@ -90,7 +90,7 @@ New:
 
 **C1 · Green message**
 Now: Marked as sent. Tap Got paid when the money comes in.
-New:
+New: Marked as sent. Tap "Mark payment" when the money comes in.
 
 **C2 · Undo link (only until something is paid)**
 Now: Not sent yet? Undo
@@ -98,7 +98,7 @@ New:
 
 **C3 · Top card**
 Now: Owed [$889.88] · Got paid
-New:
+New: Owed [$889.88] · Mark payment
 
 ---
 

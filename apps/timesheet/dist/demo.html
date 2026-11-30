@@ -2479,7 +2479,7 @@ function renderBanner() {
       el("div", { class: "owedline" }, el("div", {}, el("span", {}, owed ? "Owed" : "Paid in full"), " ", statusPill(inv)), el("b", {}, money(owed ? inv.balance : inv.total))),
       el("div", { class: "sentacts" },
         owed && !sent ? el("button", { type: "button", class: "btn go wide", onclick: () => markSentHere(inv) }, "Mark as sent") : null,
-        owed && sent ? el("button", { type: "button", class: "btn go wide", onclick: () => openInvoice(inv.id, "", true) }, "Got paid") : null,
+        owed && sent ? el("button", { type: "button", class: "btn go wide", onclick: () => openInvoice(inv.id, "", true) }, "Mark payment") : null,
         el("button", { type: "button", class: "btn soft wide", onclick: () => openInvoice(inv.id) }, "See invoice"))));
   });
 }
@@ -2647,7 +2647,7 @@ async function submitHours() {
       justSent = null;
       submitting = false; renderHours();
       const nums = info.numbers.map(n => "#" + n).join(", ");
-      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.emailed ? " and the PDF emailed to you." : ".") + " Check it, then send it to the client.");
+      await openInvoice(info.ids[0], "Invoice " + nums + " created" + (info.emailed ? " and the PDF emailed to you." : "."));
       return;
     }
   } catch (e) {
@@ -2790,7 +2790,7 @@ function renderInvoiceDetail(outer) {
       el("button", { type: "button", class: "btn go wide", onclick: () => {
         pay = { full: true, amount: "", date: iso(new Date()) }; renderInvoices();
         setTimeout(() => { const f = $("tab-invoices").querySelector(".confirm"); f && f.scrollIntoView({ block: "center" }); }, 0);
-      } }, "Got paid")));
+      } }, "Mark payment")));
   }
 
   box.append(el("section", { class: "panel facts" },
@@ -2884,7 +2884,7 @@ async function payAction(fn, ...args) {
     invDetail = d; upsert(invoices, d.invoice);
     pay = null; unpayConfirm = false;
     invMsg = fn === "addPayment" ? (d.invoice.balance <= 0.004 ? "Paid in full. Nice." : "Payment saved. " + money(d.invoice.balance) + " still owed.")
-      : fn === "markSent" ? "Marked as sent. Tap Got paid when the money comes in." : "";
+      : fn === "markSent" ? "Marked as sent. Tap \"Mark payment\" when the money comes in." : "";
     renderBadges();
   } catch (e) { showNotice(errText(e)); }
   finally { invBusy = false; renderInvoices(); }
@@ -3033,7 +3033,7 @@ async function submitInvoice(d) {
     const r = await savePdf("invoice", res.invoice, res.lines);
     if (key) storeDraft(key, null);
     invBusy = false;
-    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.emailed ? " and the PDF emailed to you." : ".") + (d.id ? "" : " Check it, then send it to the client.");
+    const msg = "Invoice #" + res.invoice.number + (d.id ? " updated" : " created") + (r.emailed ? " and the PDF emailed to you." : ".");
     loadState().catch(() => {});
     openInvoice(res.invoice.id, msg);
   } catch (e) {

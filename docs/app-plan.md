@@ -78,3 +78,26 @@ Status Nov 26: steps 2 (minus Gmail), 3, 4 and 5 are built and tested locally, n
 ## Open items
 - Which Gmail does the app move to: the owner's own Gmail or a new JM Pro Gmail?
 - Platform for this round: stay on Apps Script (recommended; Gmail drafts work well from Apps Script).
+
+## Where things stand (Nov 30, 2026)
+
+Built and tested locally, **not live yet**: Hours and Invoices redesign, one-off invoices, Created → Sent → Paid, payments, numbering from Notion. Live is still the older version.
+
+Today the pieces live in Veronica's accounts:
+- **App code** runs as Veronica's Google account (Apps Script).
+- **PDF copies** go to a Google Drive folder in that account, and every PDF is also attached to its invoice row in Notion.
+- **Phone icon** is a small Netlify site on a custom domain on Veronica's website.
+
+### What's left, in order
+1. **Pick the Google account the app runs as** (the owner's Gmail, or a new business Google account). Gmail drafts can only be made in that account's Gmail.
+2. **Move the app there and go live**: copy the script, run setup/upgrade against the same Notion, deploy, set up `clasp` so code goes from GitHub to Apps Script without copy-paste.
+3. **Gmail drafts**: when an invoice PDF is made, create a draft in his Gmail addressed to the client, with the PDF attached and text from templates kept in Notion Settings (subject and body, with the invoice number, client, total and due date filled in). He checks it and taps Send. The app can then mark the invoice Sent by itself. Needs a client email field on the new-invoice form.
+4. **Move the phone icon to his domain** (e.g. `app.` on his domain, on Cloudflare Pages), and keep the old address redirecting so his installed icon keeps working.
+5. **Marketing site to Cloudflare Pages** (free for business use; Vercel's free plan is non-commercial only).
+6. **Redesign the remaining tabs**: Home, Estimates.
+7. Later: expenses and receipts (gas, materials), estimating tool, job photos.
+
+### Where invoice PDFs can live
+- **Notion** (already happening): each PDF is attached to its invoice row. This is the record to use for taxes.
+- **Google Drive of the account the app runs as**: built in, free, nothing extra to set up. After the move this would be his Drive.
+- **The shared Dropbox**: possible through Dropbox's API with an access token stored in the script. Works, but it's one more connection to keep alive, and the files sit in Veronica's account.
