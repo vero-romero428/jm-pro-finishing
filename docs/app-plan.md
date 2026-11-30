@@ -101,3 +101,7 @@ Today the pieces live in Veronica's accounts:
 - **Notion** (already happening): each PDF is attached to its invoice row. This is the record to use for taxes.
 - **Google Drive of the account the app runs as**: built in, free, nothing extra to set up. After the move this would be his Drive.
 - **The shared Dropbox**: possible through Dropbox's API with an access token stored in the script. Works, but it's one more connection to keep alive, and the files sit in Veronica's account.
+
+**Decision (Nov 30, 2026):** PDFs stay in Veronica's paid Google Drive. After the app moves to his Google account, Veronica shares the "JM Pro Finishing - Invoices" folder with his account (Editor), and the app saves into that shared folder. Both see the same folder. (Files in a shared My Drive folder count against the storage of whoever creates them, so his free 15 GB; a year of PDFs is a few MB.)
+
+**Client email templates** (Gmail drafts): drafted in the visual copy editor, screens 9–12: weekly invoice, job invoice, estimate, and later an overdue reminder and a payment thank-you. They'll live in Notion Settings so they can be changed without code.
