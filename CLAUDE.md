@@ -27,6 +27,7 @@ The owner logs hours Mon–Fri, plus Saturday/Sunday via "+ Add Saturday/Sunday"
 ### Build & deploy (timesheet)
 - `python3 scripts/build_timesheet.py` → `apps/timesheet/dist/Index.html` (joins `src/index.html` + `styles.css` + `js/*.js` in name order, inlines logos; Apps Script needs one HTML file). The JS parts share one scope.
 - Tests: `node --test tests/server.test.js` runs Code.gs against a fake Notion + fake Apps Script services (`tests/harness/fake-gas.js`), including an upgrade from the live code. `node tests/harness/serve.js` → http://localhost:8787 (PIN 1234) serves the built page against the fake, for clicking through. The desktop preview launcher couldn't start it from this folder (curly apostrophe in the path?), so run it from a terminal.
+- Phone demo with pretend data: `python3 scripts/build_demo.py` → `apps/timesheet/dist/demo.html` (runs Code.gs + the fake Notion in the browser; nothing saved). Published as a private Claude artifact: https://claude.ai/artifact/1gNPehvgHtdPYZf9PS36aA — republish after UI changes.
 - Paste `Code.gs` and `dist/Index.html` into the Apps Script project "JM Pro Timesheet" (or set up `clasp` — not done yet).
 - Then **Deploy → Manage deployments → pencil → New version → Deploy** so the URL stays the same.
 - Script properties: `NOTION_TOKEN`, `NOTION_PAGE` (set by Veronica); `DS_SETTINGS`, `DS_CLIENTS`, `DS_INVOICES`, `DS_TIME`, `FOLDER_ID` (set by `setup()`); `DS_ESTIMATES`, `DS_LINES`, `DS_PAYMENTS`, `SCHEMA` (set by `upgrade()`). Never commit the token.

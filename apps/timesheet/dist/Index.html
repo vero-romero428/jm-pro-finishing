@@ -20,16 +20,22 @@
           linear-gradient(120deg, #0e3440 0%, #0f4a45 40%, #17734c 75%, #3fa34f 100%);
   --cta: linear-gradient(105deg, #33b468 0%, #35eb7d 55%, #c4f25a 100%);
   --cta-fg: #08262f;
+  --seg-on: #0e3440; --seg-on-fg: #ffffff;
   --display: "Archivo", "Arial", system-ui, sans-serif;
   --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --bg: #071c23; --surface: #0f2a33; --sunk: #16353f; --line: #1f414c; --field-line: #2a4f5b;
     --fg: #e8f2f2; --muted: #93b0b6; --accent: #35eb7d; --accent-fg: #062018;
-    --mark: #5ff09a; --mark-soft: #123b2a; --warn: #f0b264; --warn-soft: #3a2a14; color-scheme: dark;
+    --mark: #5ff09a; --mark-soft: #123b2a; --warn: #f0b264; --warn-soft: #3a2a14; --seg-on: #16353f; --seg-on-fg: #e8f2f2; color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+    --bg: #071c23; --surface: #0f2a33; --sunk: #16353f; --line: #1f414c; --field-line: #2a4f5b;
+    --fg: #e8f2f2; --muted: #93b0b6; --accent: #35eb7d; --accent-fg: #062018;
+    --mark: #5ff09a; --mark-soft: #123b2a; --warn: #f0b264; --warn-soft: #3a2a14; --seg-on: #16353f; --seg-on-fg: #e8f2f2; color-scheme: dark;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; }
@@ -263,8 +269,7 @@ body[data-tab="hours"] .wrap, body[data-tab="invoices"] .wrap { padding-top: 0; 
 .heroback { background: none; border: 0; padding: 6px 0; color: rgba(255,255,255,.8); font: inherit; font-size: .95rem; font-weight: 500; cursor: pointer; }
 .sheet .seg { background: var(--surface); border-radius: 999px; padding: 4px; }
 .sheet .seg button { border-radius: 999px; }
-.sheet .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; box-shadow: none; }
-@media (prefers-color-scheme: dark) { .sheet .seg button[aria-pressed="true"] { background: var(--sunk); color: var(--fg); } }
+.sheet .seg button[aria-pressed="true"] { background: var(--seg-on); color: var(--seg-on-fg); box-shadow: none; }
 .grouplabel { display: flex; justify-content: space-between; margin: 8px 8px -4px; font-size: .875rem; font-weight: 500; color: var(--muted); font-variant-numeric: tabular-nums; }
 .rowcard { background: var(--surface); border-radius: 18px; overflow: hidden; }
 .rowcard .item.rowbtn { padding: 14px 16px; border-top: 1px solid var(--line); gap: 4px; }
