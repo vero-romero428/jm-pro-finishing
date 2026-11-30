@@ -112,7 +112,7 @@ body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--
 
 <header class="top">
   <h1>Invoice flow copy</h1>
-  <p>Every screen from "Create invoice" to "Paid", plus the Gmail drafts the app will write to clients (screens 9 to 12). Tap any text to change it, then tap away. Changed text turns lime and is saved for Claude to apply. Example values like $889.88, names and dates are filled in by the app.</p>
+  <p>Every screen from "Create invoice" to "Paid", plus the Gmail drafts the app will write to clients (screens 9 to 12). Tap any text to change it, then tap away. Changed text turns lime and is saved for Claude to apply. Example values like $889.88 and anything in [square brackets] are filled in by the app.</p>
   <div class="tools">
     <button class="tbtn" id="ids" type="button" aria-pressed="false">Show labels</button>
     <span class="status" id="status" role="status">Loading your changes…</span>
@@ -335,16 +335,16 @@ body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--
     </div>
   </section>
 
-  <!-- K–O: Gmail drafts to clients -->
+  <!-- K–O: Gmail drafts to clients. [square brackets] = filled in by the app -->
   <section class="screen" aria-label="Email to Stipple Be Gone, weekly invoice">
     <h2>9 · Gmail draft: weekly invoice</h2>
     <div class="mail">
-      <div class="from">To: billing@stipplebegone.example · Draft in his Gmail</div>
-      <div class="subj"><span class="c" data-id="K1">Invoice #163 – JM Pro Finishing</span></div>
-      <div><span class="c" data-id="K2">Hi Stipple Be Gone,</span></div>
-      <div><span class="c" data-id="K3">Here's invoice #163 for the week of Nov 23: 29 hours, $1,146.95 with HST.</span></div>
-      <div><span class="c" data-id="K4">It's due Dec 30.</span> <span class="hint">Interac e-Transfer to … (from Notion: How to pay)</span></div>
-      <div><span class="c" data-id="K5">Thanks,</span><br><span class="hint">JM Pro Finishing (signature)</span></div>
+      <div class="from">To: [Stipple Be Gone's email] · Draft in his Gmail</div>
+      <div class="subj"><span class="c" data-id="K1">Invoice for the week of Nov 23</span></div>
+      <div><span class="c" data-id="K2">Hi [client],</span></div>
+      <div><span class="c" data-id="K3">Here's my invoice for this week.</span></div>
+      <div><span class="c" data-id="K4">Please send an e-transfer to</span> <span class="hint">[his e-transfer email]</span><span>.</span></div>
+      <div><span class="c" data-id="K5">Thanks,</span><br><span class="hint">[his first name]</span></div>
       <div class="pill">📎 INVOICE_163_JM_Pro_Finishing.pdf</div>
     </div>
   </section>
@@ -352,13 +352,12 @@ body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--
   <section class="screen" aria-label="Email for a one-off job invoice">
     <h2>10 · Gmail draft: job invoice</h2>
     <div class="mail">
-      <div class="from">To: maria@example.com · Draft in his Gmail</div>
-      <div class="subj"><span class="c" data-id="L1">Invoice #164 – 12 Elm St, Orléans</span></div>
-      <div><span class="c" data-id="L2">Hi Maria,</span></div>
-      <div><span class="c" data-id="L3">Thanks again for having me at 12 Elm St. Attached is invoice #164 for $2,090.50 (HST included), due Dec 30.</span></div>
-      <div><span class="hint">Interac e-Transfer to … (from Notion: How to pay)</span></div>
-      <div><span class="c" data-id="L4">If you have any questions, just reply to this email.</span></div>
-      <div><span class="c" data-id="L5">Thanks,</span><br><span class="hint">JM Pro Finishing (signature)</span></div>
+      <div class="from">To: [client's email] · Draft in his Gmail</div>
+      <div class="subj"><span class="c" data-id="L1">Your invoice from JM Pro Finishing</span></div>
+      <div><span class="c" data-id="L2">Hi [client],</span></div>
+      <div><span class="c" data-id="L3">Here's the invoice for the job. You can send me an e-transfer to</span> <span class="hint">[his e-transfer email]</span><span>.</span></div>
+      <div><span class="c" data-id="L4">If you have any questions, feel free to reply to this email.</span></div>
+      <div><span class="c" data-id="L5">Thanks,</span><br><span class="hint">[his first name]</span></div>
       <div class="pill">📎 INVOICE_164_JM_Pro_Finishing.pdf</div>
     </div>
   </section>
@@ -366,12 +365,12 @@ body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--
   <section class="screen" aria-label="Email for an estimate">
     <h2>11 · Gmail draft: estimate</h2>
     <div class="mail">
-      <div class="from">To: maria@example.com · Draft in his Gmail</div>
-      <div class="subj"><span class="c" data-id="M1">Estimate E-007 – 12 Elm St, Orléans</span></div>
-      <div><span class="c" data-id="M2">Hi Maria,</span></div>
-      <div><span class="c" data-id="M3">Thanks for having me over. Attached is the estimate for 12 Elm St: $3,616.00 with HST. It's good until Dec 30.</span></div>
-      <div><span class="c" data-id="M4">If it looks good, reply to this email and we'll set a start date. Happy to answer any questions.</span></div>
-      <div><span class="c" data-id="M5">Thanks,</span><br><span class="hint">JM Pro Finishing (signature)</span></div>
+      <div class="from">To: [client's email] · Draft in his Gmail</div>
+      <div class="subj"><span class="c" data-id="M1">Your estimate from JM Pro Finishing</span></div>
+      <div><span class="c" data-id="M2">Hi [client],</span></div>
+      <div><span class="c" data-id="M3">Thank you for the opportunity to come take a look at the job. Here's the estimate for the project.</span></div>
+      <div><span class="c" data-id="M4">If you have any questions or want to go over any part of it, just let me know. I'm happy to walk you through it or make changes.</span></div>
+      <div><span class="c" data-id="M5">Looking forward to working with you,</span><br><span class="hint">[his first name]</span></div>
       <div class="pill">📎 ESTIMATE_E-007_JM_Pro_Finishing.pdf</div>
     </div>
   </section>
@@ -379,18 +378,18 @@ body { margin: 0; background: var(--page); color: var(--fg); font-family: var(--
   <section class="screen" aria-label="Later: reminder and thank-you emails">
     <h2>12 · Later: reminder and thank-you</h2>
     <div class="mail">
-      <div class="from">Overdue reminder · made when he taps "Send reminder"</div>
-      <div class="subj"><span class="c" data-id="N1">Reminder: invoice #164</span></div>
-      <div><span class="c" data-id="N2">Hi Maria,</span></div>
-      <div><span class="c" data-id="N3">Just a friendly reminder that invoice #164 for $2,090.50 was due Dec 30. I've attached it again.</span></div>
-      <div><span class="c" data-id="N4">Thanks,</span></div>
+      <div class="from">Friendly reminder · when an invoice is overdue and he taps "Send reminder"</div>
+      <div class="subj"><span class="c" data-id="N1">Quick reminder about your invoice</span></div>
+      <div><span class="c" data-id="N2">Hi [client],</span></div>
+      <div><span class="c" data-id="N3">Just checking in on the invoice for the job. I've attached it again in case it got buried. Whenever you get a chance, you can send an e-transfer to</span> <span class="hint">[his e-transfer email]</span><span>.</span></div>
+      <div><span class="c" data-id="N4">Thanks,</span><br><span class="hint">[his first name]</span></div>
     </div>
     <div class="mail">
-      <div class="from">Payment received · made when he marks it paid</div>
-      <div class="subj"><span class="c" data-id="O1">Payment received – invoice #164</span></div>
-      <div><span class="c" data-id="O2">Hi Maria,</span></div>
-      <div><span class="c" data-id="O3">Got your payment of $2,090.50 for invoice #164. Thank you!</span></div>
-      <div><span class="c" data-id="O4">Thanks,</span></div>
+      <div class="from">Thank-you · when he marks a job invoice paid</div>
+      <div class="subj"><span class="c" data-id="O1">Thank you!</span></div>
+      <div><span class="c" data-id="O2">Hi [client],</span></div>
+      <div><span class="c" data-id="O3">Got your payment, thank you. It was great working with you. If you ever need anything else done, you know where to find me.</span></div>
+      <div><span class="c" data-id="O4">Thanks again,</span><br><span class="hint">[his first name]</span></div>
     </div>
   </section>
 </main>
