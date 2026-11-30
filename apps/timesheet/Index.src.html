@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JM Pro Timesheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap">
+<style>
+/* Layout: one narrow phone column — brand bar, week, five day slips, weekly total, submit, invoice log. */
+:root {
+  --navy: #0e3440;
+  --bg: #eef3f3; --surface: #ffffff; --sunk: #e4ebec; --line: #cbd7d9;
+  --fg: #0e2a33; --muted: #557079;
+  --accent: #0e3440; --accent-fg: #ffffff;
+  --mark: #1f8f4f; --mark-soft: #dcf5e6; --warn: #a35a00; --warn-soft: #fbecd9;
+  --display: "Archivo", "Arial", system-ui, sans-serif;
+  --body: "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #081f27; --surface: #0f2f3a; --sunk: #163c48; --line: #24505d;
+    --fg: #e8f2f2; --muted: #93b0b6; --accent: #35eb7d; --accent-fg: #062018;
+    --mark: #35eb7d; --mark-soft: #12402c; --warn: #e3a253; --warn-soft: #3a2a14; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.4; -webkit-text-size-adjust: 100%; }
+[hidden] { display: none !important; }
+
+.brand { background: var(--navy); padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px; }
+.brand-in { max-width: 560px; margin: 0 auto; display: flex; justify-content: center; }
+.brand img { height: 44px; width: auto; display: block; }
+
+.wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+
+.week { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; gap: 8px; }
+.week h1 { margin: 0; text-align: center; font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.3rem; line-height: 1.1; text-transform: uppercase; }
+.week .sub { display: block; font-stretch: 100%; font-size: .85rem; font-weight: 500; color: var(--muted); text-transform: none; margin-top: 4px; }
+.iconbtn { height: 48px; width: 48px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); font-size: 1.4rem; cursor: pointer; display: grid; place-items: center; }
+
+.banner { border-radius: 12px; padding: 12px 14px; font-size: .95rem; display: grid; gap: 8px; }
+.banner.done { background: var(--mark-soft); color: var(--fg); }
+.banner.done b { color: var(--mark); }
+.banner.edit { background: var(--warn-soft); }
+.banner .row { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.notice { background: var(--sunk); border-radius: 12px; padding: 10px 14px; font-size: .9rem; color: var(--muted); }
+.notice.warn { color: var(--warn); }
+
+.days { display: grid; gap: 10px; }
+.day { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; display: grid; gap: 10px; }
+.day.today { border-color: var(--mark); box-shadow: 0 0 0 1px var(--mark) inset; }
+.dayhead { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.dayname { font-family: var(--display); font-stretch: 125%; font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+.daydate { color: var(--muted); font-size: .9rem; font-weight: 500; margin-left: 8px; }
+.tag { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--mark); margin-left: 8px; }
+.daysum { font-weight: 700; font-variant-numeric: tabular-nums; }
+.readline { display: flex; justify-content: space-between; gap: 12px; color: var(--fg); }
+.readline span:first-child { color: var(--muted); min-width: 0; }
+.readline b { font-variant-numeric: tabular-nums; }
+
+.job { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; padding-top: 10px; border-top: 1px dashed var(--line); }
+.job:first-of-type { border-top: 0; padding-top: 0; }
+.field { display: grid; gap: 4px; min-width: 0; }
+.field label { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+select, input[type="text"], input[type="password"] { width: 100%; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--sunk); color: var(--fg); font: inherit; font-size: 1rem; padding: 0 10px; min-width: 0; }
+select:focus-visible, input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--mark); outline-offset: 2px; }
+.hours { grid-column: 1 / -1; }
+.stepper { display: grid; grid-template-columns: 64px 1fr 64px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--sunk); }
+.stepper button { height: 50px; border: 0; background: transparent; color: var(--fg); font-size: 1.6rem; cursor: pointer; }
+.stepper input { height: 50px; width: 100%; border: 0; border-inline: 1px solid var(--line); background: var(--surface); color: var(--fg); text-align: center; font-family: var(--display); font-stretch: 112%; font-size: 1.45rem; font-weight: 800; font-variant-numeric: tabular-nums; -moz-appearance: textfield; }
+.stepper input::-webkit-outer-spin-button, .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.rowactions { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 8px; }
+.linkbtn { background: none; border: 0; padding: 6px 0; color: var(--mark); font: inherit; font-weight: 700; font-size: .92rem; cursor: pointer; text-decoration: none; }
+.linkbtn.muted { color: var(--muted); }
+.newclient { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+
+.total { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; border-top: 2px solid var(--fg); padding: 12px 4px 0; }
+.total .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .12em; font-weight: 700; font-stretch: 125%; color: var(--muted); }
+.total .num { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.total .num small { font-size: .9rem; font-weight: 600; margin-left: 4px; color: var(--muted); }
+.savestate { font-size: .78rem; color: var(--muted); text-align: center; min-height: 1.2em; }
+
+.btn { height: 52px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-fg); font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer; }
+.btn.ghost { background: var(--surface); color: var(--fg); border: 1px solid var(--line); }
+.btn.wide { width: 100%; }
+.btn[disabled] { opacity: .5; cursor: default; }
+
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: grid; gap: 12px; }
+.panel h2 { margin: 0; font-family: var(--display); font-stretch: 125%; font-size: 1.05rem; font-weight: 800; text-transform: uppercase; }
+.panel table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.panel td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.panel td:last-child { text-align: right; font-weight: 600; white-space: nowrap; padding-left: 12px; }
+.panel tr:last-child td { border-bottom: 0; }
+.panel tr.grand td { font-weight: 800; font-size: 1.1rem; border-top: 2px solid var(--fg); }
+.panel .client td { padding-top: 12px; font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border-bottom: 0; }
+.confirm { display: grid; gap: 10px; background: var(--sunk); border-radius: 12px; padding: 12px; }
+.confirm .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.empty { color: var(--muted); font-size: .95rem; margin: 0; }
+.msg { font-size: .9rem; color: var(--muted); }
+.msg.warn { color: var(--warn); }
+
+.loghead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.owing { font-size: .88rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.owing b { color: var(--fg); }
+.inv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; padding-block: 12px; border-top: 1px solid var(--line); }
+.inv:first-child { border-top: 0; padding-top: 0; }
+.inv .no { font-weight: 800; font-variant-numeric: tabular-nums; min-width: 0; }
+.inv .amt { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+.inv .sub { grid-column: 1 / -1; color: var(--muted); font-size: .88rem; }
+.inv .row2 { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.inv .btns { display: flex; gap: 14px; flex-wrap: wrap; }
+.pill { display: inline-block; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 4px 10px; border-radius: 999px; background: var(--sunk); color: var(--muted); }
+.pill.paid { background: var(--mark-soft); color: var(--mark); }
+.pill.late { background: var(--warn); color: var(--surface); }
+.foot { font-size: .82rem; color: var(--muted); text-align: center; }
+.tabpane { display: grid; gap: 14px; }
+.wrap.tabbed { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; justify-content: center; }
+.tabbar-in { width: 100%; max-width: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tab { height: 52px; border: 0; border-radius: 12px; background: transparent; color: var(--muted); font: inherit; font-weight: 700;
+  font-size: .95rem; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.tab[aria-selected="true"] { background: var(--sunk); color: var(--fg); }
+.tab .badge { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--accent); color: var(--accent-fg);
+  font-size: .75rem; display: inline-grid; place-items: center; font-variant-numeric: tabular-nums; }
+.pagehead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.pagehead h1 { margin: 0; font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 1.3rem; text-transform: uppercase; }
+
+.gate { max-width: 360px; margin: 40px auto; padding: 0 16px; display: grid; gap: 12px; text-align: center; }
+.gate input { text-align: center; font-size: 1.6rem; letter-spacing: .4em; height: 56px; }
+.loading { text-align: center; color: var(--muted); padding: 40px 16px; }
+</style>
+</head>
+<body>
+<header class="brand"><div class="brand-in"><img src="%%LOGO_DARK%%" alt="JM Pro Finishing"></div></header>
+
+<div class="loading" id="loading">Loading…</div>
+
+<form class="gate" id="gate" hidden>
+  <h2 style="margin:0">Enter your PIN</h2>
+  <input type="password" inputmode="numeric" autocomplete="off" id="pin" aria-label="PIN" maxlength="12">
+  <button class="btn" type="submit">Open timesheet</button>
+  <span class="msg warn" id="pinmsg" aria-live="polite"></span>
+</form>
+
+<main class="wrap tabbed" id="app" hidden>
+  <div class="notice warn" id="notice" hidden></div>
+
+  <section class="tabpane" id="tab-hours" role="tabpanel" aria-labelledby="tabbtn-hours">
+    <div class="week">
+      <button class="iconbtn" id="prev" aria-label="Previous week" type="button">‹</button>
+      <h1 id="weektitle">This week<span class="sub" id="weeksub">&nbsp;</span></h1>
+      <button class="iconbtn" id="next" aria-label="Next week" type="button">›</button>
+    </div>
+
+    <div id="banner"></div>
+
+    <section class="days" id="days" aria-label="Days"></section>
+
+    <section class="total" aria-live="polite">
+      <span class="lbl">Total this week</span>
+      <span class="num" id="totalnum">0</span>
+    </section>
+    <div class="savestate" id="savestate"></div>
+
+    <section class="panel" id="submitpanel" aria-labelledby="subh">
+      <h2 id="subh">Submit hours</h2>
+      <div id="submitbox"></div>
+    </section>
+  </section>
+
+  <section class="tabpane" id="tab-invoices" role="tabpanel" aria-labelledby="tabbtn-invoices" hidden>
+    <div class="pagehead"><h1>Invoices</h1><span class="owing" id="owing"></span></div>
+    <section class="panel" aria-label="Sent invoices">
+      <div id="logbox"></div>
+    </section>
+    <p class="foot">Rates, address and services are in the Settings database in Notion. Client details are in Clients.</p>
+  </section>
+</main>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections" hidden>
+  <div class="tabbar-in">
+    <button class="tab" id="tabbtn-hours" role="tab" type="button" aria-selected="true" aria-controls="tab-hours">Hours</button>
+    <button class="tab" id="tabbtn-invoices" role="tab" type="button" aria-selected="false" aria-controls="tab-invoices">Invoices <span class="badge" id="unpaidbadge" hidden></span></button>
+  </div>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+  const LOGO_WHITE = "%%LOGO_WHITE%%";
+  const LOGO_RATIO = %%LOGO_RATIO%%;
+  const DAYNAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+
+  let pin = "";
+  let S = null;            // settings from the sheet
+  let invoices = [];
+  let draftWeeks = [];
+  let weekStart = null;
+  let week = null;         // { weekOf, days: {iso: [jobs]} }
+  let weekInvoices = [];   // invoices already made for this week
+  let editing = false;     // editing a submitted week
+  let confirmOpen = false, submitting = false;
+  let justSent = null;     // { weekOf, numbers, emailed, updated } — confirmation shown after submitting
+  let tab = "hours";
+  let addingClientFor = null;
+  let dirty = false, saveTimer = null, saving = null;
+
+  const $ = (id) => document.getElementById(id);
+  const run = (fn, ...args) => new Promise((res, rej) => {
+    if (!window.google || !google.script) return rej(new Error("OFFLINE"));
+    google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...args);
+  });
+
+  // ---------- dates & money ----------
+  function mondayOf(d) { const x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; }
+  function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function fromIso(s) { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, m - 1, d); }
+  function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
+  function fmtShort(d) { return d.toLocaleDateString("en-CA", { month: "short", day: "numeric" }); }
+  function fmtMed(d) { return d.toLocaleDateString("en-CA", { month: "short", day: "numeric", year: "numeric" }); }
+  function fmtHrs(n) { return (Math.round(n * 100) / 100).toString(); }
+  function money(n) { return "$" + Number(n).toLocaleString("en-CA", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function cents(n) { return Math.round(n * 100) / 100; }
+  function dayDates() { return DAYNAMES.map((_, i) => addDays(weekStart, i)); }
+  function defaultClient() { return S.clients[0] || "Client"; }
+  function blankJob() { return { client: defaultClient(), service: S.services[0] || "Work", hours: 0 }; }
+
+  // ---------- helpers ----------
+  function el(tag, attrs, ...kids) {
+    const e = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs || {})) {
+      if (k === "class") e.className = v;
+      else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+      else if (v === true) e.setAttribute(k, "");
+      else if (v !== false && v != null) e.setAttribute(k, v);
+    }
+    for (const c of kids.flat()) if (c != null) e.append(c);
+    return e;
+  }
+  function showNotice(msg) { const n = $("notice"); n.textContent = msg; n.hidden = !msg; }
+  function errText(e) {
+    const m = String(e && (e.message || e) || "");
+    if (m.includes("WRONG_PIN")) return "That PIN didn't match. Check App PIN in the Settings database in Notion.";
+    if (m.includes("NO_HOURS")) return "There are no hours to submit for this week.";
+    if (m.includes("SETUP:")) return m.slice(m.indexOf("SETUP:") + 7);
+    if (m.includes("OFFLINE")) return "No connection. Check your signal and try again.";
+    return "Something went wrong saving to Notion. Try again in a moment.";
+  }
+  function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, v); } catch {} }
+
+  // ---------- loading ----------
+  async function boot() {
+    pin = lsGet("jmpro:pin") || "";
+    try {
+      await loadState();
+      $("loading").hidden = true; $("gate").hidden = true; $("app").hidden = false; $("tabbar").hidden = false;
+      weekStart = startWeek();
+      await loadWeek();
+    } catch (e) {
+      $("loading").hidden = true;
+      if (String(e && e.message).includes("WRONG_PIN")) { $("gate").hidden = false; $("pin").focus(); if (pin) $("pinmsg").textContent = "Enter the PIN again."; }
+      else { $("loading").hidden = false; $("loading").textContent = errText(e); }
+    }
+  }
+  async function loadState() {
+    const st = await run("getState", pin);
+    S = st.settings; invoices = st.invoices || []; draftWeeks = st.draftWeeks || [];
+    renderLog();
+  }
+  function startWeek() {
+    const thisMon = iso(mondayOf(new Date()));
+    const behind = draftWeeks.filter(w => w < thisMon && !invoices.some(i => i.weekOf === w));
+    if (behind.length) return fromIso(behind[0]);              // unfinished earlier week first
+    if (invoices.some(i => i.weekOf === thisMon)) return addDays(fromIso(thisMon), 7); // already submitted: next week
+    return fromIso(thisMon);
+  }
+  async function loadWeek() {
+    const weekOf = iso(weekStart);
+    editing = false; confirmOpen = false; addingClientFor = null;
+    week = null; render();
+    try {
+      const rows = await run("getWeek", pin, weekOf);
+      if (iso(weekStart) !== weekOf) return;
+      const days = {};
+      dayDates().forEach(d => days[iso(d)] = []);
+      rows.forEach(r => { if (days[r.date]) days[r.date].push({ client: r.client, service: r.service, hours: Number(r.hours) || 0 }); });
+      Object.keys(days).forEach(k => { if (!days[k].length) days[k].push(blankJob()); });
+      week = { weekOf, days };
+      weekInvoices = invoices.filter(i => i.weekOf === weekOf);
+      if (justSent && justSent.weekOf !== weekOf) justSent = null;
+      render();
+    } catch (e) { showNotice(errText(e)); }
+  }
+
+  // ---------- saving ----------
+  function flatJobs() {
+    const out = [];
+    Object.keys(week.days).forEach(date => week.days[date].forEach(j => { if (j.hours > 0) out.push({ date, client: j.client, service: j.service, hours: j.hours }); }));
+    return out;
+  }
+  function scheduleSave() { dirty = true; $("savestate").textContent = "Saving…"; clearTimeout(saveTimer); saveTimer = setTimeout(flush, 900); }
+  async function flush() {
+    clearTimeout(saveTimer);
+    if (saving) { await saving; }
+    if (!dirty || !week) return;
+    dirty = false;
+    const weekOf = week.weekOf, jobs = flatJobs();
+    saving = run("saveWeek", pin, weekOf, jobs).then(() => {
+      $("savestate").textContent = "Saved to Notion " + new Date().toLocaleTimeString("en-CA", { hour: "numeric", minute: "2-digit" });
+      if (jobs.length && !draftWeeks.includes(weekOf)) draftWeeks.push(weekOf);
+      showNotice("");
+    }).catch(e => { dirty = true; $("savestate").textContent = ""; showNotice("Not saved yet: " + errText(e)); })
+      .finally(() => { saving = null; });
+    await saving;
+  }
+
+  // ---------- math ----------
+  function dayTotal(k) { return (week.days[k] || []).reduce((s, j) => s + (Number(j.hours) || 0), 0); }
+  function totalHours() { return week ? Object.keys(week.days).reduce((s, k) => s + dayTotal(k), 0) : 0; }
+  function byClient() {
+    const out = {};
+    Object.values(week.days).flat().forEach(j => {
+      if (!(j.hours > 0)) return;
+      out[j.client] = out[j.client] || { hours: 0, services: {} };
+      out[j.client].hours += j.hours;
+      out[j.client].services[j.service] = (out[j.client].services[j.service] || 0) + j.hours;
+    });
+    return out;
+  }
+
+  // ---------- render ----------
+  function locked() { return weekInvoices.length > 0 && !editing; }
+
+  function render() {
+    renderHeader(); renderBanner(); renderDays(); renderSubmit();
+  }
+  function renderHeader() {
+    const dates = dayDates();
+    const thisMon = iso(mondayOf(new Date())), cur = iso(weekStart);
+    $("weektitle").firstChild.textContent = cur === thisMon ? "This week" : (cur < thisMon ? "Past week" : "Next week");
+    $("weeksub").textContent = fmtShort(dates[0]) + " – " + fmtShort(dates[4]) + ", " + dates[4].getFullYear();
+    $("totalnum").innerHTML = "";
+    $("totalnum").append(fmtHrs(totalHours()), el("small", {}, "hrs"));
+  }
+  function pdfLink(i) { return i.pdf ? el("a", { class: "linkbtn", href: i.pdf, target: "_blank", rel: "noopener" }, "View PDF #" + i.number) : null; }
+  function renderBanner() {
+    const box = $("banner"); box.innerHTML = "";
+    if (!week) return;
+    const toInvoices = (label) => el("button", { type: "button", class: "linkbtn", onclick: () => showTab("invoices") }, label);
+    if (justSent && justSent.weekOf === week.weekOf && !justSent.updated) {
+      const nums = justSent.numbers.map(n => "#" + n).join(", ");
+      box.append(el("div", { class: "banner done" },
+        el("div", {}, el("b", {}, "Invoice " + nums + " sent" + (justSent.emailed ? " and emailed. " : ". ")), "You're on the next week now."),
+        el("div", { class: "row" }, toInvoices("See it in Invoices"))));
+      return;
+    }
+    if (!weekInvoices.length) return;
+    if (editing) {
+      box.append(el("div", { class: "banner edit" }, "Changing submitted hours. Press Resubmit when you're done so the invoice and PDF match."));
+      return;
+    }
+    const nums = weekInvoices.map(i => "#" + i.number).join(", ");
+    const updated = justSent && justSent.updated && justSent.weekOf === week.weekOf;
+    box.append(el("div", { class: "banner done" },
+      el("div", {}, el("b", {}, updated ? "Invoice " + nums + " updated. " : "Sent as invoice " + nums + ". "), "These hours are locked."),
+      el("div", { class: "row" },
+        toInvoices("See invoice"),
+        el("button", { type: "button", class: "linkbtn muted", onclick: () => { editing = true; justSent = null; render(); } }, "Change hours"))));
+  }
+  function renderDays() {
+    const box = $("days"); box.innerHTML = "";
+    if (!week) { box.append(el("div", { class: "notice" }, "Loading the week…")); return; }
+    const todayIso = iso(new Date());
+    dayDates().forEach((d, i) => {
+      const k = iso(d), jobs = week.days[k], t = dayTotal(k);
+      const card = el("article", { class: "day" + (k === todayIso ? " today" : ""), "aria-label": DAYNAMES[i] },
+        el("div", { class: "dayhead" },
+          el("div", {}, el("span", { class: "dayname" }, DAYNAMES[i]), el("span", { class: "daydate" }, fmtShort(d)), k === todayIso ? el("span", { class: "tag" }, "Today") : null),
+          (jobs.filter(j => j.hours > 0).length > 1 || (!locked() && jobs.length > 1)) ? el("span", { class: "daysum" }, fmtHrs(t) + " hrs") : null
+        ));
+      if (locked()) {
+        const worked = jobs.filter(j => j.hours > 0);
+        if (!worked.length) card.append(el("div", { class: "readline" }, el("span", {}, "No hours")));
+        worked.forEach(j => card.append(el("div", { class: "readline" }, el("span", {}, j.client + " · " + j.service), el("b", {}, fmtHrs(j.hours) + " hrs"))));
+      } else {
+        jobs.forEach((j, idx) => card.append(jobRow(k, j, idx, jobs.length)));
+      }
+      box.append(card);
+    });
+  }
+  function jobRow(k, j, idx, count) {
+    const key = k + "-" + idx, cid = "c-" + key, sid = "s-" + key, hid = "h-" + key;
+    const clientSel = el("select", { id: cid, onchange: (e) => {
+      if (e.target.value === "__new") { addingClientFor = key; renderDays(); setTimeout(() => { const n = $("nc-" + key); n && n.focus(); }, 0); return; }
+      j.client = e.target.value; scheduleSave(); renderSubmit();
+    }});
+    (S.clients.includes(j.client) ? S.clients : [...S.clients, j.client]).forEach(c => clientSel.append(el("option", { value: c, selected: c === j.client }, c)));
+    clientSel.append(el("option", { value: "__new" }, "+ Other client…"));
+    const svcSel = el("select", { id: sid, onchange: (e) => { j.service = e.target.value; scheduleSave(); renderSubmit(); } });
+    (S.services.includes(j.service) ? S.services : [...S.services, j.service]).forEach(s => svcSel.append(el("option", { value: s, selected: s === j.service }, s)));
+
+    const hrs = el("input", { id: hid, type: "number", inputmode: "decimal", min: "0", max: "24", step: "0.25", value: j.hours || "", placeholder: "0", "aria-label": "Hours" });
+    hrs.addEventListener("input", () => { let v = parseFloat(hrs.value); if (!isFinite(v) || v < 0) v = 0; if (v > 24) v = 24; j.hours = v; scheduleSave(); renderHeader(); renderSubmit(); });
+    const setHrs = (v) => { j.hours = Math.max(0, Math.min(24, v)); hrs.value = j.hours || ""; scheduleSave(); renderHeader(); renderSubmit(); };
+
+    const row = el("div", { class: "job" },
+      el("div", { class: "field" }, el("label", { for: cid }, "Client"), clientSel),
+      el("div", { class: "field" }, el("label", { for: sid }, "Service"), svcSel));
+    if (addingClientFor === key) {
+      const ni = el("input", { type: "text", id: "nc-" + key, placeholder: "Client name", autocomplete: "off" });
+      const commit = () => { const name = ni.value.trim(); if (name) { if (!S.clients.includes(name)) S.clients.push(name); j.client = name; scheduleSave(); } addingClientFor = null; renderDays(); renderSubmit(); };
+      ni.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); commit(); } if (e.key === "Escape") { addingClientFor = null; renderDays(); } });
+      row.append(el("div", { class: "newclient" }, ni, el("button", { class: "btn", type: "button", onclick: commit }, "Add")));
+    }
+    row.append(el("div", { class: "hours" }, el("div", { class: "stepper" },
+      el("button", { type: "button", "aria-label": "Half hour less", onclick: () => setHrs((j.hours || 0) - 0.5) }, "−"),
+      hrs,
+      el("button", { type: "button", "aria-label": "Half hour more", onclick: () => setHrs((j.hours || 0) + 0.5) }, "+"))));
+    const actions = el("div", { class: "rowactions" });
+    if (idx === count - 1) actions.append(el("button", { type: "button", class: "linkbtn", onclick: () => {
+      const last = week.days[k][week.days[k].length - 1];
+      week.days[k].push({ client: last.client, service: last.service, hours: 0 }); renderDays();
+    }}, "+ Another job this day"));
+    else actions.append(el("span"));
+    if (count > 1) actions.append(el("button", { type: "button", class: "linkbtn muted", onclick: () => { week.days[k].splice(idx, 1); scheduleSave(); renderDays(); renderHeader(); renderSubmit(); } }, "Remove"));
+    row.append(actions);
+    return row;
+  }
+
+  function renderSubmit() {
+    const panel = $("submitpanel"), box = $("submitbox");
+    box.innerHTML = "";
+    if (!week) { panel.hidden = true; return; }
+    if (locked()) { panel.hidden = true; return; }
+    panel.hidden = false;
+    $("subh").textContent = editing ? "Resubmit hours" : "Submit hours";
+    const groups = byClient();
+    const names = Object.keys(groups);
+    if (!names.length) { box.append(el("p", { class: "empty" }, "Add hours above. On Friday or the weekend, submit the week here and the invoice is made and saved to Google Drive.")); return; }
+    const tb = el("tbody");
+    let grand = 0;
+    names.forEach(c => {
+      const sub = cents(groups[c].hours * S.rate), tax = cents(sub * S.taxRate / 100), tot = cents(sub + tax);
+      grand += tot;
+      if (names.length > 1) tb.append(el("tr", { class: "client" }, el("td", {}, c), el("td", {}, "")));
+      tb.append(el("tr", {}, el("td", {}, fmtHrs(groups[c].hours) + " hrs × " + money(S.rate)), el("td", {}, money(sub))));
+      tb.append(el("tr", {}, el("td", {}, "HST (" + S.taxRate + "%)"), el("td", {}, money(tax))));
+      tb.append(el("tr", { class: "grand" }, el("td", {}, names.length > 1 ? "Due from " + c : "Amount due"), el("td", {}, money(tot))));
+    });
+    box.append(el("table", {}, tb));
+
+    const existingNums = weekInvoices.map(i => "#" + i.number);
+    if (!confirmOpen) {
+      box.append(el("button", { class: "btn wide", type: "button", style: "margin-top:12px", disabled: submitting, onclick: () => { confirmOpen = true; renderSubmit(); } },
+        editing ? "Resubmit and update invoice " + existingNums.join(", ") : "Submit hours & create invoice"));
+    } else {
+      const fri = dayDates()[4]; const early = new Date() < fri;
+      const who = names.length === 1 ? names[0] : names.length + " clients";
+      box.append(el("div", { class: "confirm" },
+        el("div", {}, (editing ? "Update the invoice for " : "Send ") + fmtHrs(totalHours()) + " hrs to " + who + "? " +
+          (editing ? "The PDF in Drive is replaced with the corrected one." : "This creates the invoice and saves the PDF to Drive.") +
+          (early && !editing ? " The week isn't over yet — hours can't be added after submitting unless you change them." : "")),
+        el("div", { class: "row" },
+          el("button", { class: "btn ghost", type: "button", onclick: () => { confirmOpen = false; renderSubmit(); } }, "Cancel"),
+          el("button", { class: "btn", type: "button", disabled: submitting, onclick: submit }, submitting ? "Working…" : "Yes, submit"))));
+    }
+    box.append(el("div", { class: "msg", id: "submitmsg", "aria-live": "polite" }));
+  }
+
+  async function submit() {
+    if (submitting) return;
+    submitting = true; renderSubmit();
+    const say = (t, warn) => { const m = $("submitmsg"); if (m) { m.textContent = t; m.className = "msg" + (warn ? " warn" : ""); } };
+    try {
+      say("Saving hours…");
+      await flush();
+      say("Creating invoice…");
+      const res = await run("submitWeek", pin, week.weekOf, flatJobs(), iso(new Date()));
+      S = res.settings;
+      const made = [];
+      for (const inv of res.invoices) {
+        say("Saving PDF #" + inv.number + " to Drive…");
+        const doc = buildPdf(inv);
+        const b64 = doc.output("datauristring").split(",")[1];
+        const filename = "INVOICE_" + inv.number + "_" + S.business.replace(/[^A-Za-z0-9]+/g, "_") + ".pdf";
+        const r = await run("attachPdf", pin, inv.number, b64, filename);
+        made.push({ number: inv.number, url: r.url, emailed: r.emailed });
+      }
+      const wasEditing = editing;
+      const sentWeek = week.weekOf;
+      await loadState();
+      editing = false; confirmOpen = false;
+      if (wasEditing) {
+        weekInvoices = invoices.filter(i => i.weekOf === sentWeek);
+        justSent = { weekOf: sentWeek, numbers: made.map(m => m.number), emailed: made.some(m => m.emailed), updated: true };
+      } else {
+        // The sent week moves to the Invoices tab; Hours moves on to the next week.
+        weekStart = addDays(fromIso(sentWeek), 7);
+        justSent = { weekOf: iso(weekStart), numbers: made.map(m => m.number), emailed: made.some(m => m.emailed), updated: false };
+        submitting = false;
+        await loadWeek();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    } catch (e) {
+      say(errText(e) + " Nothing was lost — your hours are saved. Press submit again.", true);
+      try { await loadState(); weekInvoices = invoices.filter(i => i.weekOf === week.weekOf); } catch {}
+    } finally {
+      submitting = false; render();
+    }
+  }
+
+  function renderLog() {
+    const box = $("logbox");
+    const list = [...invoices].sort((a, b) => b.number - a.number);
+    box.innerHTML = "";
+    const owing = $("owing"); owing.innerHTML = "";
+    const badge = $("unpaidbadge");
+    const unpaidCount = list.filter(i => !i.paid).length;
+    badge.textContent = unpaidCount; badge.hidden = !unpaidCount;
+    if (!list.length) { box.append(el("p", { class: "empty" }, "Nothing sent yet. When he submits a week on the Hours tab, its invoice lands here with the total and whether it's been paid.")); return; }
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    const unpaid = list.filter(i => !i.paid);
+    owing.append(unpaid.length ? el("span", {}, "Owed to him: ", el("b", {}, money(cents(unpaid.reduce((s, i) => s + i.total, 0))))) : "All paid up");
+    list.forEach(i => {
+      const due = i.due ? fromIso(i.due) : null;
+      const late = !i.paid && due && today > due;
+      const pill = i.paid ? el("span", { class: "pill paid" }, "Paid" + (i.paidOn ? " " + fmtShort(fromIso(i.paidOn)) : ""))
+        : late ? el("span", { class: "pill late" }, "Overdue") : el("span", { class: "pill" }, due ? "Due " + fmtShort(due) : "Unpaid");
+      const btns = el("div", { class: "btns" });
+      if (i.pdf) btns.append(el("a", { class: "linkbtn", href: i.pdf, target: "_blank", rel: "noopener" }, "PDF"));
+      if (i.url) btns.append(el("a", { class: "linkbtn", href: i.url, target: "_blank", rel: "noopener" }, "Notion"));
+      if (i.weekOf) btns.append(el("button", { type: "button", class: "linkbtn", onclick: () => openWeek(i.weekOf) }, "Hours"));
+      btns.append(el("button", { type: "button", class: "linkbtn" + (i.paid ? " muted" : ""), onclick: () => togglePaid(i) }, i.paid ? "Mark unpaid" : "Mark paid"));
+      box.append(el("div", { class: "inv" },
+        el("span", { class: "no" }, "#" + i.number + " · " + i.client),
+        el("span", { class: "amt" }, money(i.total)),
+        el("span", { class: "sub" }, [i.weekOf ? "Week of " + fmtMed(fromIso(i.weekOf)) : "", i.hours ? fmtHrs(i.hours) + " hrs" : "", i.issued ? "Issued " + fmtShort(fromIso(i.issued)) : ""].filter(Boolean).join(" · ")),
+        el("div", { class: "row2" }, pill, btns)));
+    });
+  }
+  async function togglePaid(i) {
+    const paid = !i.paid;
+    i.paid = paid; i.paidOn = paid ? iso(new Date()) : ""; renderLog();
+    try { await run("setPaid", pin, i.number, paid, iso(new Date())); }
+    catch (e) { i.paid = !paid; renderLog(); showNotice(errText(e)); }
+  }
+
+  // ---------- navigation ----------
+  async function go(delta) { await flush(); justSent = null; weekStart = addDays(weekStart, 7 * delta); await loadWeek(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  async function openWeek(w) { await flush(); justSent = null; showTab("hours"); weekStart = fromIso(w); await loadWeek(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function showTab(t) {
+    tab = t;
+    $("tab-hours").hidden = t !== "hours";
+    $("tab-invoices").hidden = t !== "invoices";
+    $("tabbtn-hours").setAttribute("aria-selected", String(t === "hours"));
+    $("tabbtn-invoices").setAttribute("aria-selected", String(t === "invoices"));
+    if (t === "invoices") flush();
+    window.scrollTo({ top: 0 });
+  }
+  $("tabbtn-hours").addEventListener("click", () => showTab("hours"));
+  $("tabbtn-invoices").addEventListener("click", () => showTab("invoices"));
+  $("prev").addEventListener("click", () => go(-1));
+  $("next").addEventListener("click", () => go(1));
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+
+  $("gate").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    pin = $("pin").value.trim();
+    $("pinmsg").textContent = "Checking…";
+    try {
+      await loadState();
+      lsSet("jmpro:pin", pin);
+      $("gate").hidden = true; $("app").hidden = false; $("tabbar").hidden = false;
+      weekStart = startWeek(); await loadWeek();
+    } catch (err) { $("pinmsg").textContent = errText(err); }
+  });
+
+  // ---------- PDF ----------
+  function buildPdf(inv) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "letter" });
+    const W = 612, M = 48, R = W - M;
+    const NAVY = [14, 52, 64], GREEN = [51, 180, 104], GREY = [96, 112, 120], LINE = [214, 222, 224], INK = [20, 34, 40];
+    const txt = (s, x, y, o) => doc.text(String(s), x, y, o);
+    const font = (style, size, color) => { doc.setFont("helvetica", style); doc.setFontSize(size); doc.setTextColor(...(color || INK)); };
+    const issued = fromIso(inv.issued), due = fromIso(inv.due), mon = fromIso(inv.weekOf);
+
+    doc.setFillColor(...GREEN); doc.rect(0, 0, W, 6, "F");
+    const logoW = 170, logoH = logoW * LOGO_RATIO;
+    doc.addImage(LOGO_WHITE, "PNG", M, 34, logoW, logoH);
+    let y = 34 + logoH + 22;
+    font("bold", 11, NAVY); txt(S.business, M, y); y += 14;
+    font("normal", 9.5, GREY);
+    String(S.address).split("\n").map(s => s.trim()).filter(Boolean).forEach(line => { txt(line, M, y); y += 12.5; });
+
+    font("bold", 26, NAVY); txt("INVOICE", R, 58, { align: "right" });
+    let my = 84;
+    [["Invoice #", String(inv.number)], ["Issue date", fmtMed(issued)], ["Due date", fmtMed(due)]].forEach(([k, v]) => {
+      font("normal", 9.5, GREY); txt(k, R - 110, my, { align: "right" });
+      font("bold", 9.5, INK); txt(v, R, my, { align: "right" });
+      my += 15;
+    });
+
+    y = Math.max(y, my) + 18;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.75); doc.line(M, y, R, y); y += 20;
+    font("bold", 8, GREY); txt("BILL TO", M, y); txt("WORK PERIOD", W / 2, y);
+    y += 15;
+    font("bold", 12, INK); txt(inv.client, M, y);
+    font("normal", 10.5, INK); txt(fmtMed(mon) + " – " + fmtMed(addDays(mon, 4)), W / 2, y);
+    y += 30;
+
+    const cols = { desc: M, qty: R - 190, rate: R - 95, amt: R };
+    font("bold", 10, NAVY);
+    txt("Description", cols.desc, y); txt("Hours", cols.qty, y, { align: "right" }); txt("Rate", cols.rate, y, { align: "right" }); txt("Amount", cols.amt, y, { align: "right" });
+    doc.setDrawColor(...NAVY); doc.setLineWidth(1.5); doc.line(M, y + 9, R, y + 9);
+    y += 30;
+    const order = [...S.services, ...inv.lines.map(l => l.service).filter(s => !S.services.includes(s))];
+    order.map(s => inv.lines.find(l => l.service === s)).filter(Boolean).forEach(l => {
+      if (y > 640) { doc.addPage(); y = 60; }
+      font("normal", 11, INK);
+      txt(l.service, cols.desc, y);
+      txt(fmtHrs(l.hours), cols.qty, y, { align: "right" });
+      txt(money(inv.rate), cols.rate, y, { align: "right" });
+      txt(money(l.amount), cols.amt, y, { align: "right" });
+      doc.setDrawColor(...LINE); doc.setLineWidth(0.75); doc.line(M, y + 11, R, y + 11);
+      y += 28;
+    });
+
+    y += 6;
+    const tl = R - 220;
+    const trow = (label, val) => { font("normal", 10.5, GREY); txt(label, tl, y); font("normal", 10.5, INK); txt(val, R, y, { align: "right" }); y += 18; };
+    trow("Total hours", fmtHrs(inv.hours));
+    trow("Subtotal", money(inv.subtotal));
+    trow("HST (" + S.taxRate + "%)", money(inv.tax));
+    y += 2;
+    doc.setDrawColor(...NAVY); doc.setLineWidth(1.5); doc.line(tl, y, R, y);
+    y += 24;
+    font("bold", 12, NAVY); txt("Amount due (CAD)", tl, y);
+    font("bold", 18, NAVY); txt(money(inv.total), R, y, { align: "right" });
+    y += 44;
+
+    if (y > 620) { doc.addPage(); y = 60; }
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.75); doc.line(M, y, R, y); y += 18;
+    font("bold", 8, GREY); txt("NOTES", M, y); y += 15;
+    const notes = [];
+    if (S.lateNote) notes.push(String(S.lateNote).replace(/\s+/g, " ").trim());
+    if (S.payment) notes.push("How to pay: " + String(S.payment).replace(/\s+/g, " ").trim());
+    if (S.hstNumber) notes.push("GST/HST Registration Number: " + S.hstNumber);
+    font("normal", 9, GREY);
+    notes.forEach(n => { const w = doc.splitTextToSize(n, R - M); doc.text(w, M, y); y += w.length * 11.5 + 3; });
+
+    font("bold", 12, NAVY); txt("Thank you for choosing " + S.business + ".", W / 2, 735, { align: "center" });
+    doc.setFillColor(...GREEN); doc.rect(0, 786, W, 6, "F");
+    return doc;
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>

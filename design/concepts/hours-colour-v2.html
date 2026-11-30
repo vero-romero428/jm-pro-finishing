@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours Colour v2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0e3440; --green: #33b468; --bright: #35eb7d;
+  --bg: #f3f6f5; --card: #fff; --ink: #0d2129; --muted: #667a80; --line: #e8eeec;
+  --display: "Archivo", system-ui, sans-serif;   /* big numbers + screen titles only */
+  --text: "Inter", system-ui, sans-serif;        /* everything else */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #e7ebea; color: var(--ink); font-family: var(--text); -webkit-font-smoothing: antialiased; padding: 40px 16px 80px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+.intro { max-width: 860px; margin: 0 auto 32px; }
+.intro h1 { font-family: var(--display); font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+.intro p { color: #4b5357; margin-top: 8px; font-size: 15px; line-height: 1.55; max-width: 640px; }
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; }
+.concept { width: 100%; max-width: 390px; display: flex; flex-direction: column; gap: 16px; }
+.concept > header .tag { font-size: 12px; font-weight: 600; color: #6b7377; }
+.concept > header h2 { font-size: 18px; font-weight: 600; margin-top: 2px; }
+.concept > header p { font-size: 14px; color: #4b5357; margin-top: 4px; line-height: 1.45; }
+
+.phone { width: 100%; height: 844px; border-radius: 48px; overflow: hidden; position: relative; background: var(--bg);
+  box-shadow: 0 30px 60px -20px rgba(14,52,64,.35), 0 0 0 10px #15181b, 0 0 0 11px #2a2e32; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 180px; }
+.scroll::-webkit-scrollbar { display: none; }
+.status { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px; font-size: 15px; font-weight: 600; }
+
+/* ---- header: just the week's hours ---- */
+.head { background: linear-gradient(165deg, #0e3440 0%, #0f4642 55%, #155d47 100%); color: #fff; padding-bottom: 48px; }
+.head .bar { display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 0; }
+.head .title { font-family: var(--display); font-size: 17px; font-weight: 600; }
+.nav { display: flex; gap: 8px; }
+.glass { width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; }
+.head .week { padding: 28px 20px 0; font-size: 15px; color: rgba(255,255,255,.7); }
+.head .big { padding: 4px 20px 0; font-family: var(--display); font-size: 52px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; }
+.head .big small { font-family: var(--text); font-size: 20px; font-weight: 500; letter-spacing: 0; color: rgba(255,255,255,.6); margin-left: 6px; }
+.head .earn { padding: 6px 20px 0; font-size: 15px; color: rgba(255,255,255,.75); }
+.head .earn b { color: var(--bright); font-weight: 600; }
+
+.sheet { background: var(--bg); border-radius: 28px 28px 0 0; margin-top: -28px; position: relative; padding-top: 6px; }
+.label { font-size: 14px; font-weight: 500; color: var(--muted); padding: 18px 24px 10px; display: flex; justify-content: space-between; }
+.card { background: var(--card); margin: 0 16px; border-radius: 20px; }
+
+/* day list rows */
+.row { display: flex; align-items: center; gap: 14px; padding: 15px 16px; }
+.row + .row { border-top: 1px solid var(--line); }
+.row .day { width: 40px; flex: none; }
+.row .day b { display: block; font-size: 15px; font-weight: 600; }
+.row .day small { font-size: 13px; color: var(--muted); }
+.row .what { flex: 1; min-width: 0; }
+.row .what b { display: block; font-size: 15px; font-weight: 500; }
+.row .what small { font-size: 13px; color: var(--muted); }
+.row .h { font-size: 15px; font-weight: 600; }
+.row.empty .what b { color: var(--muted); font-weight: 400; }
+
+/* placeholder service icons (custom icons to come) */
+.ico { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 600; letter-spacing: .02em; }
+.flat { background: #ddf6e6; color: #1b7a43; }
+.tape { background: #dfecf9; color: #2a5f97; }
+.paint { background: #fbedd3; color: #95600f; }
+.dry { background: #f9e3de; color: #a2442f; }
+
+/* today editor */
+.edit { margin: 0 16px; background: var(--card); border-radius: 20px; padding: 18px; box-shadow: 0 0 0 1.5px var(--green); }
+.edit .top { display: flex; justify-content: space-between; align-items: center; }
+.edit .top b { font-size: 17px; font-weight: 600; }
+.edit .top span { font-size: 13px; color: var(--muted); }
+.field { margin-top: 16px; }
+.field > small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-bottom: 8px; }
+.select { display: flex; align-items: center; justify-content: space-between; height: 52px; border-radius: 14px; background: var(--bg); padding: 0 14px; font-size: 16px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { height: 44px; padding: 0 16px; border-radius: 999px; background: var(--bg); font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; }
+.chip.on { background: var(--navy); color: #fff; }
+.stepper { display: flex; align-items: center; justify-content: space-between; background: var(--bg); border-radius: 18px; padding: 8px; }
+.stepper button { width: 56px; height: 56px; border-radius: 14px; background: #fff; font-size: 24px; color: var(--navy); }
+.stepper .v { text-align: center; font-family: var(--display); font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.stepper .v small { font-family: var(--text); font-size: 15px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.quick { display: flex; gap: 8px; margin-top: 10px; }
+.quick button { flex: 1; height: 44px; border-radius: 12px; border: 1px solid var(--line); font-weight: 500; font-size: 15px; }
+.quick button.on { border-color: var(--navy); }
+.addjob { margin-top: 16px; font-size: 15px; font-weight: 500; color: #1b7a43; }
+.ghost { margin: 12px 16px 0; height: 52px; border-radius: 16px; border: 1.5px dashed #c9d5d2; display: flex; align-items: center; justify-content: center; font-weight: 500; font-size: 15px; color: var(--muted); }
+
+/* sent state */
+.sent { margin: 0 16px; background: var(--card); border-radius: 20px; padding: 18px; }
+.sent .ok { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; }
+.sent .ok i { width: 28px; height: 28px; border-radius: 50%; background: #ddf6e6; color: #1b7a43; display: grid; place-items: center; font-style: normal; }
+.sent p { font-size: 14px; color: var(--muted); margin-top: 6px; line-height: 1.45; }
+.sent .acts { display: flex; gap: 8px; margin-top: 14px; }
+.sent .acts button { flex: 1; height: 44px; border-radius: 12px; background: var(--bg); font-weight: 500; font-size: 15px; }
+
+/* bottom */
+.dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 16px 26px; background: linear-gradient(to top, var(--bg) 72%, rgba(243,246,245,0)); }
+.cta { width: 100%; height: 56px; border-radius: 16px; background: var(--green); color: #fff; font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+.tabs { margin-top: 12px; display: flex; background: #fff; border-radius: 999px; padding: 6px; box-shadow: 0 6px 24px -10px rgba(14,52,64,.25); }
+.tab { flex: 1; height: 54px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 500; color: #7c8e92; }
+.tab.on { background: #e5f5ec; color: var(--navy); font-weight: 600; }
+
+.notes { max-width: 860px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.notes section { background: #fff; border-radius: 20px; padding: 20px 22px; }
+.notes h3 { font-size: 15px; font-weight: 600; margin-bottom: 10px; }
+.notes li { font-size: 14px; line-height: 1.5; color: #3b4246; margin: 0 0 6px 18px; }
+@media (max-width: 440px) { .phone { height: 780px; border-radius: 36px; } }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Hours, Colour direction v2</h1>
+  <p>The header now shows only the week's hours. Text is in Inter, and Archivo is kept for the screen title and big numbers. Service icons appear only on days already logged, and they're placeholders until we draw custom ones. Two states: filling in the week, and after it's sent.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-est" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="stage">
+
+<!-- ============ 1. Filling in the week ============ -->
+<div class="concept">
+  <header>
+    <div class="tag">State 1</div>
+    <h2>Friday, filling in today</h2>
+    <p>Today opens with yesterday's client and job. Earlier days fold into a list; tap one to change it.</p>
+  </header>
+  <div class="phone">
+    <div class="scroll">
+      <div class="head">
+        <div class="status"><span>9:41</span><span>●●● ▭</span></div>
+        <div class="bar">
+          <span class="title">Hours</span>
+          <div class="nav">
+            <button class="glass" aria-label="Previous week"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+            <button class="glass" aria-label="Next week"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="week">This week · Nov 23 – 29</div>
+        <div class="big num">40.5<small>hrs</small></div>
+        <div class="earn"><b class="num">$1,417.50</b> before HST</div>
+      </div>
+
+      <div class="sheet">
+        <div class="label"><span>Today</span></div>
+        <div class="edit">
+          <div class="top"><b>Friday, Nov 27</b><span>Same as yesterday</span></div>
+          <div class="field">
+            <small>Client</small>
+            <div class="select">Stipple Be Gone <svg width="20" height="20" style="color:#8fa2a6"><use href="#i-down"/></svg></div>
+          </div>
+          <div class="field">
+            <small>Job</small>
+            <div class="chips"><span class="chip on">Flat ceiling</span><span class="chip">Taping</span><span class="chip">Painting</span><span class="chip">Drywall repairs</span></div>
+          </div>
+          <div class="field">
+            <small>Hours</small>
+            <div class="stepper">
+              <button aria-label="Half hour less">−</button>
+              <div class="v num">8<small>hrs</small></div>
+              <button aria-label="Half hour more">+</button>
+            </div>
+            <div class="quick"><button>4</button><button>6</button><button>7.5</button><button class="on">8</button><button>10</button></div>
+          </div>
+          <div class="addjob">+ Another job today</div>
+        </div>
+
+        <div class="label"><span>Earlier this week</span><span class="num">32.5 hrs</span></div>
+        <div class="card">
+          <div class="row"><span class="ico flat">FC</span><div class="what"><b>Flat ceiling</b><small>Mon, Nov 23</small></div><span class="h num">7.5 h</span></div>
+          <div class="row"><span class="ico flat">FC</span><div class="what"><b>Flat ceiling</b><small>Tue, Nov 24</small></div><span class="h num">8 h</span></div>
+          <div class="row"><span class="ico tape">T</span><div class="what"><b>Taping, Drywall repairs</b><small>Wed, Nov 25 · 2 jobs</small></div><span class="h num">9.5 h</span></div>
+          <div class="row"><span class="ico tape">T</span><div class="what"><b>Taping</b><small>Thu, Nov 26</small></div><span class="h num">7.5 h</span></div>
+        </div>
+        <div class="ghost">+ Add Saturday</div>
+      </div>
+    </div>
+    <div class="dock">
+      <button class="cta">Submit week <span class="num">$1,601.78</span></button>
+      <nav class="tabs">
+        <div class="tab"><svg width="22" height="22"><use href="#i-home"/></svg>Home</div>
+        <div class="tab on"><svg width="22" height="22"><use href="#i-clock"/></svg>Hours</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-inv"/></svg>Invoices</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-est"/></svg>Estimates</div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. Week sent ============ -->
+<div class="concept">
+  <header>
+    <div class="tag">State 2</div>
+    <h2>Week sent</h2>
+    <p>Hours are locked, and every day shows its job icon. The invoice and "Change hours" are one tap away.</p>
+  </header>
+  <div class="phone">
+    <div class="scroll">
+      <div class="head">
+        <div class="status"><span>9:41</span><span>●●● ▭</span></div>
+        <div class="bar">
+          <span class="title">Hours</span>
+          <div class="nav">
+            <button class="glass" aria-label="Previous week"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+            <button class="glass" aria-label="Next week"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+          </div>
+        </div>
+        <div class="week">Last week · Nov 16 – 22</div>
+        <div class="big num">40<small>hrs</small></div>
+        <div class="earn"><b class="num">$1,582.00</b> with HST, invoice #165</div>
+      </div>
+
+      <div class="sheet">
+        <div class="label"><span>Sent</span></div>
+        <div class="sent">
+          <div class="ok"><i>✓</i>Invoice #165 sent Friday</div>
+          <p>These hours are locked. If something's wrong, change them and the invoice updates with the same number.</p>
+          <div class="acts"><button>See invoice</button><button>Change hours</button></div>
+        </div>
+
+        <div class="label"><span>Days</span><span class="num">40 hrs</span></div>
+        <div class="card">
+          <div class="row"><span class="ico tape">T</span><div class="what"><b>Taping</b><small>Mon, Nov 16</small></div><span class="h num">8 h</span></div>
+          <div class="row"><span class="ico tape">T</span><div class="what"><b>Taping</b><small>Tue, Nov 17</small></div><span class="h num">8 h</span></div>
+          <div class="row"><span class="ico paint">P</span><div class="what"><b>Painting</b><small>Wed, Nov 18</small></div><span class="h num">8 h</span></div>
+          <div class="row"><span class="ico flat">FC</span><div class="what"><b>Flat ceiling</b><small>Thu, Nov 19</small></div><span class="h num">8 h</span></div>
+          <div class="row"><span class="ico dry">D</span><div class="what"><b>Drywall repairs</b><small>Fri, Nov 20</small></div><span class="h num">8 h</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="dock">
+      <nav class="tabs">
+        <div class="tab"><svg width="22" height="22"><use href="#i-home"/></svg>Home</div>
+        <div class="tab on"><svg width="22" height="22"><use href="#i-clock"/></svg>Hours</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-inv"/></svg>Invoices</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-est"/></svg>Estimates</div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="notes">
+  <section>
+    <h3>What changed from v1</h3>
+    <ul>
+      <li>No bar chart or glow. The header holds only the week, the hours and the money.</li>
+      <li>Picking a job is plain text chips, with no icons.</li>
+      <li>Icons appear only on days already logged. The coloured letters (FC, T, P, D) stand in until we draw custom icons.</li>
+      <li>"Client" and "Job" labels, so each step is clear.</li>
+    </ul>
+  </section>
+  <section>
+    <h3>Type</h3>
+    <ul>
+      <li><b>Inter</b> for all text and buttons: 15–17px, regular and medium weights, sentence case. This is the plain grotesk look of Wise, Chime and MoonPay.</li>
+      <li><b>Archivo</b> only for the screen title, the big hours number and the stepper number, at normal width (not stretched).</li>
+      <li>Fewer bold weights: hierarchy comes from size and grey, not heavy type.</li>
+    </ul>
+  </section>
+</div>
+
+</body>
+</html>

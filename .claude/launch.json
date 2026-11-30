@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "jmpro-preview",
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["tests/harness/serve.js"],
+      "port": 8787
+    }
+  ]
+}

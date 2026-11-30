@@ -1,0 +1,80 @@
+# All-in-one app plan (draft, Nov 26 2026)
+
+Decided so far by Veronica. Open items are at the bottom.
+
+## Three ways the owner gets paid
+
+A week can mix any of these.
+
+### 1. Hourly work (Stipple Be Gone)
+1. **Hours tab:** log hours Mon–Fri (works as today).
+2. **End of week:** tap *Send invoice*. The app builds the invoice and puts it in his Gmail as a draft, addressed to the client with the PDF attached. He checks it and taps Send in Gmail.
+3. **When the money arrives:** tap *Got paid* on the invoice and pick the date.
+
+### 2. His own job, no estimate
+1. **Invoices tab → + New invoice.**
+2. Pick or add the client (name, email, job address).
+3. Add lines: service + short description + either a flat price or qty × price (e.g. "Flat ceiling – living room, $1,200").
+4. Tap *Make invoice*. It lands in his Gmail drafts to check and send.
+5. *Got paid* when it comes in.
+
+### 3. His own job, with an estimate
+1. **Estimates tab → + New estimate.** Same line format. Later, the estimating tool fills the lines (e.g. sq ft × $3.75).
+2. Tap *Make estimate*. It lands in his Gmail drafts to check and send.
+3. Mark *Accepted* or *Declined*.
+4. From an accepted estimate, tap *Make invoice*. The lines are copied and can be adjusted before sending.
+
+**Deposits:** one invoice for the whole job, no separate deposit invoice. The owner agrees the deposit amount and payment dates with the client himself, by text or email. Because a client may pay in parts, *Got paid* records an amount + date, and the invoice shows what's been paid and what's still owed. It turns Paid when the balance reaches $0.
+
+**Estimate payment terms** still mention a deposit, for consistency, without fixing a percentage: e.g. "Deposit to start the job; amount and payment schedule as agreed."
+
+**HST:** estimates show 13% HST in the total, like invoices. The HST number stays on invoices only.
+
+The Hours tab is for hourly clients. Own jobs are billed by price, not hours.
+
+## Screens
+- **Home** (suggested): what needs doing now. This week's hours to send, invoices waiting for payment (overdue first), estimates waiting for an answer.
+- **Hours**: as today, plus a small *+ Add Saturday* / *+ Add Sunday* button under Friday for the rare weekend day. Once a weekend day has hours, it shows like any other day for that week. (Today the app only knows Mon–Fri, and saving a week deletes any weekend rows added in Notion by hand, so this is a fix as well as a feature.)
+- **Invoices**: Unpaid / Paid / All, grouped by month, filter by client, tap one to see its lines, PDF, *Open in Gmail* / sent status, *Got paid*. *+ New invoice* button.
+- **Estimates**: same layout. *+ New estimate*.
+- Later: **Receipts**, then the in-house **estimating tool**.
+
+## Shared building block: line items
+Invoices and estimates both hold lines: service, description, qty, unit (hrs / sq ft / each / flat), unit price, amount. One PDF design, one invoice number series (next #162), estimates get their own series (E-001…).
+
+Notion changes. These only add things and rename nothing:
+- Invoices: + Type (Weekly hours / One-off / From estimate), + Estimate relation, + Sent to / Sent on, + Amount paid / Balance. Status gets "Part paid". Week of becomes optional.
+- New **Payments** database (amount, date, method, invoice) so each deposit or part payment is its own row. Amount paid on the invoice is a rollup of these.
+- New **Line Items** database (relation to Invoice or Estimate).
+- New **Estimates** database: number, client, job address, date, valid until, status (Draft / Sent / Accepted / Declined), totals, deposit, PDF, invoices.
+
+## Sending: Gmail drafts he reviews first
+Today: the script runs as Veronica, PDFs go to her Drive, and the email comes from her address to the owner, who then has to download and re-attach it.
+
+Plan:
+1. In the app he taps **Make invoice** (or **Send invoice** on the Hours tab, or the estimate equivalent).
+2. The app creates a **Gmail draft in the owner's Gmail**: To = the client's email (from Clients), subject "Invoice #162 from JM Pro Finishing", a short ready-written message, PDF attached.
+3. The app shows **Open in Gmail**. He opens Drafts, checks the PDF, edits the message if he wants, and taps **Send** himself. Nothing goes to a client without him pressing Send.
+4. Next time the app opens, it checks Gmail: if the draft was sent, the invoice is marked **Sent** with the date. Until then it shows **Draft – not sent yet**.
+5. Changed hours or lines → the app replaces the old draft (or, if already sent, makes a new draft marked "Updated").
+
+**Requirement:** Apps Script can only create drafts in the Google account the app *runs as*. So the app (script + PDF folder) has to move to the Gmail account the owner uses on his phone, either:
+- his own existing Gmail (simplest for him, and clients reply to the address he's paid at), or
+- a new JM Pro Gmail that he adds to the Gmail app on his phone.
+Veronica keeps edit access by having the project shared with her. Deploys are done while signed in as that account. The first run asks for Gmail permission once.
+
+Extra: a **Text a link** option (opens Messages with the PDF link) for clients who prefer texts.
+
+## Build order
+Status Nov 26: steps 2 (minus Gmail), 3, 4 and 5 are built and tested locally, not deployed (see `docs/upgrade-estimates.md`). Step 1: test harness done; git and clasp wait for the account move.
+
+1. Setup work: git, test harness with fake Notion, clasp deploy, split the HTML into parts.
+2. Invoices cleanup (filters, detail view, *Got paid* with amount + date, text written for the owner, speed) + weekend days on Hours + **Gmail drafts** (needs the account move first).
+3. One-off invoices (line items).
+4. Estimates + *Make invoice*.
+5. Home screen.
+6. Later: receipts, estimating tool.
+
+## Open items
+- Which Gmail does the app move to: the owner's own Gmail or a new JM Pro Gmail?
+- Platform for this round: stay on Apps Script (recommended; Gmail drafts work well from Apps Script).

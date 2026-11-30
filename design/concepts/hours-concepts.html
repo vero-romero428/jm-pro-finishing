@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hours Concepts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,400..800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0e3440; --green: #33b468; --bright: #35eb7d;
+  --page: #e9ecec; --ink: #121417;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--page); color: var(--ink); font-family: "Archivo", system-ui, sans-serif; font-stretch: 100%; -webkit-font-smoothing: antialiased; padding: 40px 16px 80px; }
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- page around the phones ---------- */
+.intro { max-width: 860px; margin: 0 auto 36px; }
+.intro h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.intro p { color: #4b5357; margin-top: 8px; font-size: 16px; line-height: 1.5; max-width: 640px; }
+.stage { display: flex; flex-wrap: wrap; justify-content: center; gap: 48px; }
+.concept { width: 100%; max-width: 390px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.concept > header { width: 390px; max-width: 100%; }
+.concept > header .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #6b7377; }
+.concept > header h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.01em; margin-top: 2px; }
+.concept > header p { font-size: 14px; color: #4b5357; margin-top: 4px; line-height: 1.45; }
+
+.phone { width: 390px; max-width: 100%; height: 844px; border-radius: 48px; overflow: hidden; position: relative; box-shadow: 0 30px 60px -20px rgba(14,52,64,.35), 0 0 0 10px #15181b, 0 0 0 11px #2a2e32; }
+.scroll { position: absolute; inset: 0; overflow-y: auto; scrollbar-width: none; padding-bottom: 190px; }
+.scroll::-webkit-scrollbar { display: none; }
+.status { height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 6px 30px 0 34px; font-size: 15px; font-weight: 600; }
+.status i { display: inline-flex; gap: 5px; align-items: center; }
+.status i b { width: 18px; height: 10px; border-radius: 3px; border: 1.5px solid currentColor; position: relative; }
+.status i b::after { content: ""; position: absolute; inset: 1.5px; right: 4px; background: currentColor; border-radius: 1px; }
+
+.notes { max-width: 860px; margin: 56px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.notes section { background: #fff; border-radius: 20px; padding: 20px 22px; }
+.notes h3 { font-size: 15px; font-weight: 700; margin-bottom: 10px; }
+.notes li { font-size: 14px; line-height: 1.5; color: #3b4246; margin: 0 0 6px 18px; }
+
+/* ================= CONCEPT A: CLEAN (black & white) ================= */
+.a { background: #f6f6f4; color: #111; }
+.a .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 0; }
+.a .logo { height: 22px; }
+.a .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #e4e4e0; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+.a .weeknav { display: flex; align-items: center; gap: 8px; padding: 22px 20px 0; }
+.a .weeknav h1 { font-size: 15px; font-weight: 600; color: #6a6a66; flex: 1; }
+.a .round { width: 40px; height: 40px; border-radius: 50%; background: #fff; border: 1px solid #e4e4e0; display: grid; place-items: center; }
+.a .hero { padding: 4px 20px 0; }
+.a .hero .big { font-size: 56px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.a .hero .big small { font-size: 24px; font-weight: 600; letter-spacing: -0.01em; color: #8a8a85; margin-left: 4px; }
+.a .hero .earn { font-size: 16px; color: #55554f; margin-top: 6px; }
+.a .hero .earn b { color: #111; font-weight: 600; }
+.a .strip { display: flex; justify-content: space-between; padding: 22px 20px 6px; }
+.a .strip div { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: #8a8a85; }
+.a .strip span { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.a .strip .done span { background: #111; color: #fff; }
+.a .strip .today span { border: 2px solid #111; color: #111; }
+.a .strip .today { color: #111; }
+.a .strip .off span { border: 1.5px dashed #c9c9c3; color: #b0b0aa; }
+.a .label { font-size: 13px; font-weight: 600; color: #8a8a85; padding: 22px 24px 8px; display: flex; justify-content: space-between; }
+.a .card { background: #fff; margin: 0 16px; border-radius: 22px; border: 1px solid #ecece8; }
+.a .row { display: flex; align-items: center; gap: 14px; padding: 16px 18px; }
+.a .row + .row { border-top: 1px solid #f0f0ec; }
+.a .row .d { width: 44px; text-align: center; }
+.a .row .d b { display: block; font-size: 20px; font-weight: 700; line-height: 1; }
+.a .row .d small { font-size: 12px; color: #8a8a85; font-weight: 600; }
+.a .row .what { flex: 1; min-width: 0; }
+.a .row .what b { display: block; font-size: 16px; font-weight: 600; }
+.a .row .what small { font-size: 14px; color: #77776f; }
+.a .row .h { font-size: 17px; font-weight: 700; }
+.a .chev { color: #c4c4be; }
+/* today editor */
+.a .edit { margin: 12px 16px 0; background: #fff; border-radius: 22px; border: 2px solid #111; padding: 18px; }
+.a .edit .head { display: flex; justify-content: space-between; align-items: baseline; }
+.a .edit .head b { font-size: 18px; font-weight: 700; }
+.a .edit .head span { font-size: 14px; color: #77776f; }
+.a .pick { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; background: #f6f6f4; border-radius: 14px; padding: 12px 14px; }
+.a .pick small { display: block; font-size: 12px; color: #8a8a85; font-weight: 600; }
+.a .pick b { font-size: 16px; font-weight: 600; }
+.a .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.a .chip { height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid #e0e0da; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; }
+.a .chip.on { background: #111; color: #fff; border-color: #111; }
+.a .stepper { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; }
+.a .stepper button { width: 56px; height: 56px; border-radius: 50%; background: #f1f1ee; font-size: 26px; font-weight: 500; }
+.a .stepper .v { text-align: center; }
+.a .stepper .v b { font-size: 40px; font-weight: 700; letter-spacing: -0.03em; }
+.a .stepper .v small { display: block; font-size: 13px; color: #8a8a85; font-weight: 600; margin-top: -2px; }
+.a .quick { display: flex; gap: 8px; margin-top: 14px; }
+.a .quick button { flex: 1; height: 40px; border-radius: 12px; border: 1px solid #e6e6e1; font-weight: 600; font-size: 15px; }
+.a .addjob { margin-top: 14px; font-size: 15px; font-weight: 600; color: #111; display: flex; gap: 8px; align-items: center; }
+.a .ghostrow { margin: 12px 16px 0; height: 56px; border-radius: 18px; border: 1.5px dashed #cfcfc9; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; color: #55554f; }
+.a .dock { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(to top, #f6f6f4 78%, rgba(246,246,244,0)); padding: 26px 16px 0; }
+.a .cta { width: 100%; height: 60px; border-radius: 999px; background: #111; color: #fff; font-size: 17px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; padding: 0 10px 0 26px; }
+.a .cta span { background: #fff; color: #111; border-radius: 999px; height: 42px; padding: 0 16px; display: inline-flex; align-items: center; font-weight: 700; }
+.a .tabs { display: flex; justify-content: space-around; padding: 12px 0 30px; margin: 12px -16px 0; border-top: 1px solid #e8e8e3; background: #f6f6f4; }
+.a .tab { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #9b9b95; width: 76px; }
+.a .tab.on { color: #111; }
+
+/* ================= CONCEPT B: COLOUR (gradient) ================= */
+.b { background: #f1f5f4; color: #0c2530; }
+.b .sky { background:
+    radial-gradient(120% 70% at 100% 0%, rgba(53,235,125,.38) 0%, rgba(53,235,125,0) 55%),
+    radial-gradient(90% 60% at 0% 100%, rgba(51,180,104,.35) 0%, rgba(51,180,104,0) 60%),
+    linear-gradient(160deg, #0e3440 0%, #0f4a45 60%, #13624a 100%);
+  color: #fff; padding-bottom: 54px; }
+.b .top { display: flex; align-items: center; justify-content: space-between; padding: 10px 20px 0; }
+.b .logo { height: 22px; }
+.b .glass { height: 40px; min-width: 40px; border-radius: 999px; background: rgba(255,255,255,.14); display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; font-size: 14px; font-weight: 600; backdrop-filter: blur(8px); }
+.b .weeknav { display: flex; align-items: center; gap: 8px; padding: 26px 20px 0; }
+.b .weeknav h1 { flex: 1; font-size: 15px; font-weight: 500; color: rgba(255,255,255,.75); }
+.b .big { padding: 2px 20px 0; font-size: 56px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.05; }
+.b .big small { font-size: 24px; font-weight: 600; color: rgba(255,255,255,.6); margin-left: 4px; letter-spacing: 0; }
+.b .earn { padding: 8px 20px 0; display: flex; align-items: center; gap: 8px; font-size: 16px; color: rgba(255,255,255,.8); }
+.b .earn b { color: var(--bright); font-weight: 700; }
+.b .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--bright); box-shadow: 0 0 0 4px rgba(53,235,125,.2); }
+.b .bars { display: flex; align-items: flex-end; gap: 10px; height: 92px; padding: 24px 20px 0; }
+.b .bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; height: 100%; justify-content: flex-end; font-size: 12px; font-weight: 600; color: rgba(255,255,255,.6); }
+.b .bars i { width: 100%; max-width: 30px; border-radius: 10px; background: linear-gradient(to top, #33b468, #35eb7d); }
+.b .bars .today i { background: rgba(255,255,255,.22); outline: 2px solid var(--bright); outline-offset: -2px; }
+.b .bars .today { color: #fff; }
+.b .bars .off i { background: none; border: 1.5px dashed rgba(255,255,255,.3); height: 8px; }
+.b .sheet { background: #f1f5f4; border-radius: 30px 30px 0 0; margin-top: -30px; position: relative; padding-top: 8px; }
+.b .label { font-size: 13px; font-weight: 700; color: #6a7d82; padding: 18px 24px 10px; display: flex; justify-content: space-between; letter-spacing: .02em; }
+.b .card { background: #fff; margin: 0 16px; border-radius: 24px; box-shadow: 0 1px 2px rgba(14,52,64,.05), 0 8px 24px -12px rgba(14,52,64,.12); }
+.b .row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.b .row + .row { border-top: 1px solid #eef2f1; }
+.b .ico { width: 46px; height: 46px; border-radius: 15px; display: grid; place-items: center; flex: none; }
+.b .flat { background: #ddf6e6; color: #1b8a4b; }
+.b .tape { background: #dcecfb; color: #2465a8; }
+.b .paint { background: #fdeccf; color: #a5650c; }
+.b .dry { background: #fbe1dc; color: #b2452f; }
+.b .row .what { flex: 1; min-width: 0; }
+.b .row .what b { display: block; font-size: 16px; font-weight: 600; }
+.b .row .what small { font-size: 14px; color: #6a7d82; }
+.b .row .h { font-size: 17px; font-weight: 700; }
+.b .edit { margin: 14px 16px 0; background: #fff; border-radius: 24px; padding: 18px; box-shadow: 0 0 0 2px var(--green), 0 12px 30px -14px rgba(51,180,104,.5); }
+.b .edit .head { display: flex; justify-content: space-between; align-items: center; }
+.b .edit .head b { font-size: 18px; font-weight: 700; }
+.b .pill { font-size: 12px; font-weight: 700; background: #ddf6e6; color: #1b7a43; padding: 5px 10px; border-radius: 999px; }
+.b .pick { margin-top: 14px; display: flex; align-items: center; gap: 12px; background: #f1f5f4; border-radius: 16px; padding: 10px 14px; }
+.b .pick .av { width: 34px; height: 34px; border-radius: 50%; background: var(--navy); color: var(--bright); display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.b .pick div { flex: 1; }
+.b .pick small { display: block; font-size: 12px; color: #6a7d82; font-weight: 600; }
+.b .pick b { font-size: 16px; font-weight: 600; }
+.b .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.b .chip { height: 40px; padding: 0 14px 0 8px; border-radius: 999px; background: #f1f5f4; font-size: 15px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+.b .chip i { width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; }
+.b .chip.on { background: var(--navy); color: #fff; }
+.b .chip.on i { background: var(--bright); color: var(--navy); }
+.b .stepper { margin-top: 16px; display: flex; align-items: center; justify-content: space-between; background: #f1f5f4; border-radius: 20px; padding: 8px; }
+.b .stepper button { width: 56px; height: 56px; border-radius: 16px; background: #fff; font-size: 26px; font-weight: 500; color: var(--navy); box-shadow: 0 1px 2px rgba(14,52,64,.08); }
+.b .stepper .v { text-align: center; }
+.b .stepper .v b { font-size: 36px; font-weight: 700; letter-spacing: -0.03em; }
+.b .stepper .v small { display: block; font-size: 13px; color: #6a7d82; font-weight: 600; margin-top: -2px; }
+.b .quick { display: flex; gap: 8px; margin-top: 12px; }
+.b .quick button { flex: 1; height: 40px; border-radius: 12px; background: #fff; border: 1px solid #dfe7e5; font-weight: 600; font-size: 15px; }
+.b .addjob { margin-top: 14px; font-size: 15px; font-weight: 600; color: #1b7a43; }
+.b .ghostrow { margin: 12px 16px 0; height: 56px; border-radius: 18px; border: 1.5px dashed #c6d4d1; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; font-size: 15px; color: #4d6368; }
+.b .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 30px 16px 26px; background: linear-gradient(to top, #f1f5f4 70%, rgba(241,245,244,0)); }
+.b .cta { width: 100%; height: 60px; border-radius: 20px; background: linear-gradient(100deg, #33b468, #35eb7d); color: #08262f; font-size: 17px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; box-shadow: 0 10px 24px -10px rgba(51,180,104,.8); }
+.b .tabs { margin-top: 12px; display: flex; justify-content: space-between; background: #fff; border-radius: 999px; padding: 6px; box-shadow: 0 8px 30px -10px rgba(14,52,64,.25); }
+.b .tab { flex: 1; height: 56px; border-radius: 999px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: #7c8e92; }
+.b .tab.on { background: #e3f6ea; color: #0e3440; }
+
+@media (max-width: 440px) { .phone { height: 780px; border-radius: 36px; } body { padding-top: 24px; } }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <h1>Hours screen: two directions</h1>
+  <p>Same screen, same content, two looks. Friday, Nov 27: Mon–Thu are logged and today is open for editing. Scroll inside each phone to see the whole screen.</p>
+</div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-inv" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-est" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-roller" viewBox="0 0 24 24"><rect x="4" y="4" width="13" height="5" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M17 6.5h2.5v5H11v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="9.5" y="14.5" width="3" height="6" rx="1" fill="currentColor"/></symbol>
+  <symbol id="i-ceiling" viewBox="0 0 24 24"><path d="M3 6h18M6 6v3M12 6v3M18 6v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 14h14M5 18h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" opacity=".45"/></symbol>
+  <symbol id="i-tape" viewBox="0 0 24 24"><path d="M3 17 17 3l4 4L7 21H3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m13 7 4 4" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="i-patch" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 9h6v6H9z" fill="currentColor" opacity=".35"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+</svg>
+
+<div class="stage">
+
+<!-- ======================= A: CLEAN ======================= -->
+<div class="concept">
+  <header>
+    <div class="tag">Option A</div>
+    <h2>Clean</h2>
+    <p>Black and white, like MoonPay or Neo. Colour only for status. Calm and easy to read in the sun.</p>
+  </header>
+  <div class="phone a">
+    <div class="scroll">
+      <div class="status"><span>9:41</span><i>●●● <b></b></i></div>
+      <div class="top">
+        <img class="logo" src="../../brand/logo-horizontal-on-white.png" alt="JM Pro Finishing">
+        <div class="avatar">JM</div>
+      </div>
+
+      <div class="weeknav">
+        <h1>This week · Nov 23 – 29</h1>
+        <button class="round" aria-label="Previous week"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+        <button class="round" aria-label="Next week"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="hero">
+        <div class="big num">40.5<small>hrs</small></div>
+        <div class="earn"><b class="num">$1,417.50</b> so far, before HST</div>
+      </div>
+
+      <div class="strip">
+        <div class="done"><span>✓</span>Mon</div>
+        <div class="done"><span>✓</span>Tue</div>
+        <div class="done"><span>✓</span>Wed</div>
+        <div class="done"><span>✓</span>Thu</div>
+        <div class="today"><span>27</span>Fri</div>
+        <div class="off"><span>+</span>Sat</div>
+        <div class="off"><span>+</span>Sun</div>
+      </div>
+
+      <div class="label"><span>Today</span></div>
+      <div class="edit" style="margin-top:0">
+        <div class="head"><b>Friday, Nov 27</b><span>Stipple Be Gone</span></div>
+        <div class="pick"><div><small>Client</small><b>Stipple Be Gone</b></div><svg width="20" height="20" class="chev"><use href="#i-right"/></svg></div>
+        <div class="chips">
+          <span class="chip on">Flat ceiling</span><span class="chip">Taping</span><span class="chip">Painting</span><span class="chip">Drywall repairs</span>
+        </div>
+        <div class="stepper">
+          <button aria-label="Half hour less">−</button>
+          <div class="v"><b class="num">8</b><small>hours</small></div>
+          <button aria-label="Half hour more">+</button>
+        </div>
+        <div class="quick"><button>4</button><button>6</button><button>7.5</button><button>8</button><button>10</button></div>
+        <div class="addjob"><svg width="18" height="18"><use href="#i-plus"/></svg>Another job today</div>
+      </div>
+
+      <div class="label"><span>Earlier this week</span><span class="num">32.5 hrs</span></div>
+      <div class="card">
+        <div class="row"><div class="d"><b>23</b><small>MON</small></div><div class="what"><b>Flat ceiling</b><small>Stipple Be Gone</small></div><div class="h num">7.5</div><svg width="18" height="18" class="chev"><use href="#i-right"/></svg></div>
+        <div class="row"><div class="d"><b>24</b><small>TUE</small></div><div class="what"><b>Flat ceiling</b><small>Stipple Be Gone</small></div><div class="h num">8</div><svg width="18" height="18" class="chev"><use href="#i-right"/></svg></div>
+        <div class="row"><div class="d"><b>25</b><small>WED</small></div><div class="what"><b>Taping + Drywall repairs</b><small>Stipple Be Gone · 2 jobs</small></div><div class="h num">9.5</div><svg width="18" height="18" class="chev"><use href="#i-right"/></svg></div>
+        <div class="row"><div class="d"><b>26</b><small>THU</small></div><div class="what"><b>Taping</b><small>Stipple Be Gone</small></div><div class="h num">7.5</div><svg width="18" height="18" class="chev"><use href="#i-right"/></svg></div>
+      </div>
+
+      <div class="ghostrow"><svg width="18" height="18"><use href="#i-plus"/></svg>Worked the weekend? Add Saturday</div>
+    </div>
+
+    <div class="dock">
+      <button class="cta">Submit week <span class="num">$1,601.78</span></button>
+      <nav class="tabs">
+        <div class="tab"><svg width="24" height="24"><use href="#i-home"/></svg>Home</div>
+        <div class="tab on"><svg width="24" height="24"><use href="#i-clock"/></svg>Hours</div>
+        <div class="tab"><svg width="24" height="24"><use href="#i-inv"/></svg>Invoices</div>
+        <div class="tab"><svg width="24" height="24"><use href="#i-est"/></svg>Estimates</div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= B: COLOUR ======================= -->
+<div class="concept">
+  <header>
+    <div class="tag">Option B</div>
+    <h2>Colour</h2>
+    <p>Navy-to-green gradient header, like Acorns or Chime. A colour for each service. Warmer, with more brand.</p>
+  </header>
+  <div class="phone b">
+    <div class="scroll">
+      <div class="sky">
+        <div class="status"><span>9:41</span><i>●●● <b></b></i></div>
+        <div class="top">
+          <img class="logo" src="../../brand/logo-horizontal-on-navy.png" alt="JM Pro Finishing" style="mix-blend-mode:screen">
+          <span class="glass">JM</span>
+        </div>
+        <div class="weeknav">
+          <h1>This week · Nov 23 – 29</h1>
+          <button class="glass" aria-label="Previous week"><svg width="20" height="20"><use href="#i-left"/></svg></button>
+          <button class="glass" aria-label="Next week"><svg width="20" height="20"><use href="#i-right"/></svg></button>
+        </div>
+        <div class="big num">40.5<small>hrs</small></div>
+        <div class="earn"><span class="dot"></span><b class="num">$1,417.50</b> earned so far</div>
+        <div class="bars">
+          <div><i style="height:62%"></i>M</div>
+          <div><i style="height:66%"></i>T</div>
+          <div><i style="height:80%"></i>W</div>
+          <div><i style="height:62%"></i>T</div>
+          <div class="today"><i style="height:66%"></i>F</div>
+          <div class="off"><i></i>S</div>
+          <div class="off"><i></i>S</div>
+        </div>
+      </div>
+
+      <div class="sheet">
+        <div class="label"><span>TODAY</span></div>
+        <div class="edit" style="margin-top:0">
+          <div class="head"><b>Friday, Nov 27</b><span class="pill">Same as yesterday</span></div>
+          <div class="pick"><span class="av">SB</span><div><small>Client</small><b>Stipple Be Gone</b></div><svg width="20" height="20" style="color:#9fb1b4"><use href="#i-right"/></svg></div>
+          <div class="chips">
+            <span class="chip on"><i><svg width="16" height="16"><use href="#i-ceiling"/></svg></i>Flat ceiling</span>
+            <span class="chip"><i class="tape"><svg width="16" height="16"><use href="#i-tape"/></svg></i>Taping</span>
+            <span class="chip"><i class="paint"><svg width="16" height="16"><use href="#i-roller"/></svg></i>Painting</span>
+            <span class="chip"><i class="dry"><svg width="16" height="16"><use href="#i-patch"/></svg></i>Drywall</span>
+          </div>
+          <div class="stepper">
+            <button aria-label="Half hour less">−</button>
+            <div class="v"><b class="num">8</b><small>hours</small></div>
+            <button aria-label="Half hour more">+</button>
+          </div>
+          <div class="quick"><button>4</button><button>6</button><button>7.5</button><button>8</button><button>10</button></div>
+          <div class="addjob">+ Another job today</div>
+        </div>
+
+        <div class="label"><span>EARLIER THIS WEEK</span><span class="num">32.5 hrs</span></div>
+        <div class="card">
+          <div class="row"><span class="ico flat"><svg width="22" height="22"><use href="#i-ceiling"/></svg></span><div class="what"><b>Flat ceiling</b><small>Mon, Nov 23 · Stipple Be Gone</small></div><div class="h num">7.5h</div></div>
+          <div class="row"><span class="ico flat"><svg width="22" height="22"><use href="#i-ceiling"/></svg></span><div class="what"><b>Flat ceiling</b><small>Tue, Nov 24 · Stipple Be Gone</small></div><div class="h num">8h</div></div>
+          <div class="row"><span class="ico tape"><svg width="22" height="22"><use href="#i-tape"/></svg></span><div class="what"><b>Taping + Drywall</b><small>Wed, Nov 25 · 2 jobs</small></div><div class="h num">9.5h</div></div>
+          <div class="row"><span class="ico tape"><svg width="22" height="22"><use href="#i-tape"/></svg></span><div class="what"><b>Taping</b><small>Thu, Nov 26 · Stipple Be Gone</small></div><div class="h num">7.5h</div></div>
+        </div>
+        <div class="ghostrow"><svg width="18" height="18"><use href="#i-plus"/></svg>Worked the weekend? Add Saturday</div>
+      </div>
+    </div>
+
+    <div class="dock">
+      <button class="cta">Submit week <span class="num">$1,601.78</span></button>
+      <nav class="tabs">
+        <div class="tab"><svg width="22" height="22"><use href="#i-home"/></svg>Home</div>
+        <div class="tab on"><svg width="22" height="22"><use href="#i-clock"/></svg>Hours</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-inv"/></svg>Invoices</div>
+        <div class="tab"><svg width="22" height="22"><use href="#i-est"/></svg>Estimates</div>
+      </nav>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<div class="notes">
+  <section>
+    <h3>Changes in both (UX)</h3>
+    <ul>
+      <li>Today opens ready to edit. Past days fold into one short list: tap a day to change it.</li>
+      <li>Today starts with yesterday's client and job, so most days are one tap.</li>
+      <li>Service is a row of chips instead of a dropdown. Hours use big − / + buttons plus quick picks (4, 6, 7.5, 8, 10), so no keyboard.</li>
+      <li>The week total and the money earned so far sit at the top.</li>
+      <li>"Submit week" with the total due always sits above the tabs.</li>
+      <li>Weekend days are a dashed "Add Saturday" row, out of the way.</li>
+    </ul>
+  </section>
+  <section>
+    <h3>Type and layout</h3>
+    <ul>
+      <li>Archivo at normal width (no stretched capitals). Big numbers, 16–18px text, regular headings.</li>
+      <li>The logo is the only wide, branded type.</li>
+      <li>Rounded cards and a tab bar with icons, like a phone app. Buttons are at least 48px tall for dusty fingers.</li>
+    </ul>
+  </section>
+  <section>
+    <h3>Picking one</h3>
+    <ul>
+      <li><b>A</b> is quieter and lets status colours (overdue, paid) stand out on the other tabs.</li>
+      <li><b>B</b> feels more like JM Pro's brand. The service colours carry over to invoices and estimates.</li>
+      <li>You can also mix them: B's header with A's plain cards.</li>
+    </ul>
+  </section>
+</div>
+
+</body>
+</html>

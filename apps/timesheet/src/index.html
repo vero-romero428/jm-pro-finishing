@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<base target="_top">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>JM Pro Finishing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100,500..700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+%%CSS%%
+</style>
+</head>
+<body>
+<header class="brand"><div class="brand-in"><img src="%%LOGO_DARK%%" alt="JM Pro Finishing"></div></header>
+
+<div class="loading" id="loading">Loading…</div>
+
+<form class="gate" id="gate" hidden>
+  <h2 style="margin:0">Enter your PIN</h2>
+  <input type="password" inputmode="numeric" autocomplete="off" id="pin" aria-label="PIN" maxlength="12">
+  <button class="btn" type="submit">Open</button>
+  <span class="msg warn" id="pinmsg" aria-live="polite"></span>
+</form>
+
+<main class="wrap tabbed" id="app" hidden>
+  <div class="notice warn" id="notice" hidden></div>
+
+  <section class="tabpane" id="tab-home" role="tabpanel" aria-labelledby="tabbtn-home"></section>
+
+  <section class="tabpane" id="tab-hours" role="tabpanel" aria-labelledby="tabbtn-hours" hidden>
+    <header class="hero">
+      <div class="eyebrow" id="weekfor">Hours</div>
+      <div class="weekrow">
+        <div><h1 id="weektitle">This week</h1><div class="dates" id="weeksub">&nbsp;</div></div>
+        <button class="round" id="prev" aria-label="Previous week" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <button class="round" id="next" aria-label="Next week" type="button"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </header>
+    <div class="sheet">
+      <div id="banner"></div>
+      <section class="days" id="days" aria-label="Days"></section>
+      <div class="addday" id="addday"></div>
+      <div class="savestate" id="savestate"></div>
+      <section id="submitpanel" aria-labelledby="subh">
+        <h2 class="sumlabel" id="subh">Week total</h2>
+        <div id="submitbox"></div>
+      </section>
+      <div id="lockfoot"></div>
+    </div>
+  </section>
+
+  <section class="tabpane" id="tab-invoices" role="tabpanel" aria-labelledby="tabbtn-invoices" hidden></section>
+
+  <section class="tabpane" id="tab-estimates" role="tabpanel" aria-labelledby="tabbtn-estimates" hidden></section>
+</main>
+
+<nav class="tabbar" id="tabbar" role="tablist" aria-label="Sections" hidden>
+  <div class="tabbar-in">
+    <button class="tab" id="tabbtn-home" role="tab" type="button" aria-selected="true" aria-controls="tab-home"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Home</span></button>
+    <button class="tab" id="tabbtn-hours" role="tab" type="button" aria-selected="false" aria-controls="tab-hours"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Hours</span></button>
+    <button class="tab" id="tabbtn-invoices" role="tab" type="button" aria-selected="false" aria-controls="tab-invoices"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9 8.5h6M9 12h6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Invoices</span><span class="badge" id="unpaidbadge" hidden></span></button>
+    <button class="tab" id="tabbtn-estimates" role="tab" type="button" aria-selected="false" aria-controls="tab-estimates"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="3.5" width="15" height="17" rx="2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Estimates</span></button>
+  </div>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(() => {
+%%JS%%
+})();
+</script>
+</body>
+</html>
