@@ -305,7 +305,7 @@ test('Gmail drafts: off by default, then a draft to the client, marked Sent once
   assert.equal(r.draftTo, 'billing@example.com');
   const d1 = Object.values(g._gmail._drafts)[0];
   assert.equal(d1.subject, 'Invoice #162 for the week of Nov 16');
-  assert.equal(d1.body, "Hi Stipple Be Gone,\n\nHere's my invoice for this week.\n\nPlease send an e-transfer to owner@example.com.\n\nThanks,\nSam");
+  assert.equal(d1.body, "Hi Stipple Be Gone,\n\nHere's the invoice for the week of Nov 16 – 20.\n\nPlease send an e-transfer to owner@example.com.\n\nThanks,\nSam");
   assert.equal(d1.opts.attachments.length, 1);
   assert.match(d1.opts.htmlBody, /^<p>Hi Stipple Be Gone,<\/p>/);
 
@@ -340,6 +340,6 @@ test('email templates: lines with missing info are left out, not left blank', ()
   const inv = plain(app.submitWeek(pin, MON, [job(0, 8)], TODAY)).invoices[0];
   plain(app.attachPdf(pin, 'invoice', inv.id, 'JVBERi0xLjQK', 'x.pdf'));
   const d = Object.values(g._gmail._drafts)[0];
-  assert.equal(d.body, "Hi Stipple Be Gone,\n\nHere's my invoice for this week.\n\nThanks,");
+  assert.equal(d.body, "Hi Stipple Be Gone,\n\nHere's the invoice for the week of Nov 16 – 20.\n\nThanks,");
   assert.ok(!/[{}]|to \./.test(d.body));
 });

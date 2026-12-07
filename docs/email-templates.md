@@ -6,6 +6,7 @@ They will be stored in Notion Settings so the wording can change without code. `
 - `{client}`: client name (Clients database)
 - `{number}`: invoice number
 - `{week}`: Monday of the week, e.g. Nov 23
+- `{dates}`: Monday to Friday, e.g. Nov 30 – Dec 4
 - `{etransfer}`: the e-transfer email (Notion Settings "How to pay")
 - `{first_name}`: his first name (a new Notion Setting, "Email signature")
 
@@ -16,7 +17,7 @@ The **To** address is the client's email from the Clients database. The new-invo
 
 Hi {client},
 
-Here's my invoice for this week.
+Here's the invoice for the week of {dates}.
 
 Please send an e-transfer to {etransfer}.
 

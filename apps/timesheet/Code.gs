@@ -59,12 +59,13 @@ const NEW_SETTINGS = [
   [S_KEYS.estimateLate, 'Overdue balances are charged interest at 1.5% per month (18% per year).'],
   [S_KEYS.sqftPaint, '3.75'],
   // Gmail drafts to clients (only when the app runs under his Google account; see docs/move-to-his-account.md).
-  // In the messages, {client} {number} {week} {etransfer} {first_name} are filled in.
+  // In the messages, {client} {number} {week} {dates} {etransfer} {first_name} are filled in.
+  // {week} = the Monday ("Nov 30"); {dates} = Monday to Friday ("Nov 30 – Dec 4").
   [S_KEYS.gmailDrafts, 'Off'],
   [S_KEYS.etransfer, ''],
   [S_KEYS.signature, ''],
   [S_KEYS.weekSubject, 'Invoice #{number} for the week of {week}'],
-  [S_KEYS.weekBody, "Hi {client},\n\nHere's my invoice for this week.\n\nPlease send an e-transfer to {etransfer}.\n\nThanks,\n{first_name}"],
+  [S_KEYS.weekBody, "Hi {client},\n\nHere's the invoice for the week of {dates}.\n\nPlease send an e-transfer to {etransfer}.\n\nThanks,\n{first_name}"],
   [S_KEYS.jobSubject, 'Your invoice from JM Pro Finishing'],
   [S_KEYS.jobBody, "Hi {client},\n\nHere's the invoice for the job. You can send me an e-transfer to {etransfer}.\n\nIf you have any questions, feel free to reply to this email.\n\nThanks,\n{first_name}"],
   [S_KEYS.estSubject, 'Your estimate from JM Pro Finishing'],
@@ -1123,7 +1124,12 @@ function htmlEsc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&l
 function makeDraft_(s, kind, rec, blob, cm) {
   const which = kind === 'estimate' ? 'estimate' : (rec.type === 'Weekly hours' ? 'week' : 'job');
   const week = rec.weekOf ? (MONTHS_[Number(rec.weekOf.slice(5, 7)) - 1] + ' ' + Number(rec.weekOf.slice(8, 10))) : '';
-  const vals = { client: rec.client, number: kind === 'estimate' ? rec.label : rec.number, week: week, etransfer: s.etransfer, first_name: s.signature, business: s.business };
+  let dates = '';
+  if (rec.weekOf) {   // Monday to Friday: "Nov 30 – Dec 4", or "Dec 7 – 11" within one month
+    const fri = new Date(Number(rec.weekOf.slice(0, 4)), Number(rec.weekOf.slice(5, 7)) - 1, Number(rec.weekOf.slice(8, 10)) + 4);
+    dates = week + ' – ' + (fri.getMonth() === Number(rec.weekOf.slice(5, 7)) - 1 ? '' : MONTHS_[fri.getMonth()] + ' ') + fri.getDate();
+  }
+  const vals = { client: rec.client, number: kind === 'estimate' ? rec.label : rec.number, week: week, dates: dates, etransfer: s.etransfer, first_name: s.signature, business: s.business };
   const subject = fillTemplate_(s.tpl[which][0], vals).trim();
   const body = fillTemplate_(s.tpl[which][1], vals).replace(/\n{3,}/g, '\n\n').trim();
   const client = cm.list.find(c => c.name === rec.client);
