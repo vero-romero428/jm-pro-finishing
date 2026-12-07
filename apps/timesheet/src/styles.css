@@ -1,4 +1,4 @@
-/* Layout: one narrow phone column — brand bar, then one tab at a time (Home, Hours, Invoices, Estimates), tab bar fixed at the bottom. */
+/* Layout: one narrow phone column — one tab at a time (Home, Hours, Invoices, Estimates), tab bar fixed at the bottom. */
 :root {
   --navy: #0e3440; --green: #33b468; --bright: #35eb7d; --lime: #c4f25a;
   --bg: #f3f6f5; --surface: #ffffff; --sunk: #f1f5f4; --line: #e3eae8; --field-line: #dfe7e5;
@@ -31,11 +31,8 @@ html, body { margin: 0; }
 body { background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; -webkit-text-size-adjust: 100%; }
 [hidden] { display: none !important; }
 
-.brand { background: var(--hero); padding: calc(14px + env(safe-area-inset-top, 0px)) 16px 14px; }
-.brand-in { max-width: 560px; margin: 0 auto; display: flex; justify-content: center; }
-.brand img { height: 36px; width: auto; display: block; }
 
-.wrap { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
+.wrap { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(48px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 14px; }
 
 .banner { border-radius: 12px; padding: 12px 14px; font-size: .95rem; display: grid; gap: 8px; }
 .banner.done { background: var(--mark-soft); color: var(--fg); }
@@ -156,7 +153,6 @@ table.totals { width: 100%; border-collapse: collapse; font-variant-numeric: tab
    Hours tab (v4 design): gradient header, client once,
    day rows with hours first, week total, gradient button.
    ========================================================= */
-body[data-tab="hours"] .brand, body[data-tab="invoices"] .brand { display: none; }
 body[data-tab="hours"] .wrap, body[data-tab="invoices"] .wrap { padding-top: 0; }
 .hero { margin: 0 -16px; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px 46px; background: var(--hero); color: #fff; }
 .hero .eyebrow { font-size: .875rem; font-weight: 500; color: rgba(255,255,255,.65); }

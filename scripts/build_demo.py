@@ -82,9 +82,14 @@ body = page[page.index("<body>") + 6:page.index("</body>")]
 head = head.replace('<base target="_top">\n', "")
 head = re.sub(r'<meta charset="utf-8">\n', "", head)
 head = re.sub(r'<meta name="viewport"[^>]*>\n', "", head)
-head = head.replace("<title>JM Pro Finishing</title>", "<title>JM Pro Finishing Demo</title>")
+head = head.replace("<title>JM Pro Finishing</title>", "<title>JM Pro Finishing Demo</title>\n"
+    '<meta name="claude:search" content="A phone-sized demo of a small contractor\'s business app with pretend data. '
+    'Log weekly hours, create invoices, mark them sent and paid, and make estimates. Green gradient header, white cards, '
+    'pill tab bar. Nothing is saved; reloading starts over.">')
 
 script = "<script>\n" + fake + "\n" + app_fn + "\n" + demo + "\n</script>\n"
-out = head + script + bar + body
+out = ('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+       '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+       + head + script + '</head>\n<body>\n' + bar + body + '</body>\n</html>\n')
 (ROOT / "apps/timesheet/dist/demo.html").write_text(out, encoding="utf-8")
 print(f"wrote apps/timesheet/dist/demo.html ({len(out) // 1024} KB)")
