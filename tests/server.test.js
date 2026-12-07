@@ -330,3 +330,16 @@ test('Gmail drafts: off by default, then a draft to the client, marked Sent once
   assert.equal(d2.subject, 'Your invoice from JM Pro Finishing');
   assert.ok(!/[{}]/.test(d2.body));
 });
+
+test('email templates: lines with missing info are left out, not left blank', () => {
+  const { app, pin, notion, g } = freshInstall(CODE);
+  setSetting(notion, 'Gmail drafts', 'On');
+  setSetting(notion, 'How to pay', 'Cheque or cash');   // no email in it, and no E-transfer email
+  app.saveClient(pin, { name: 'Stipple Be Gone', email: 'billing@example.com' });
+  app.saveWeek(pin, MON, [job(0, 8)]);
+  const inv = plain(app.submitWeek(pin, MON, [job(0, 8)], TODAY)).invoices[0];
+  plain(app.attachPdf(pin, 'invoice', inv.id, 'JVBERi0xLjQK', 'x.pdf'));
+  const d = Object.values(g._gmail._drafts)[0];
+  assert.equal(d.body, "Hi Stipple Be Gone,\n\nHere's my invoice for this week.\n\nThanks,");
+  assert.ok(!/[{}]|to \./.test(d.body));
+});

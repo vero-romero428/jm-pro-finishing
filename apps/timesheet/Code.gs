@@ -1050,7 +1050,7 @@ function setEstimateStatus(pin, id, status) {
 
 /** Save a PDF made in the browser: Drive copy + Notion attachment + email copy. kind: 'invoice' | 'estimate'. */
 function attachPdf(pin, kind, id, base64, filename) {
-  const s = auth_(pin);
+  const s = auth_(pin, true);   // fresh settings: the email wording and e-transfer address may have just changed in Notion
   const cm = clientsMap_();
   const page = getPage_(id);
   const isEst = kind === 'estimate';
@@ -1109,7 +1109,14 @@ function attachPdf(pin, kind, id, base64, filename) {
 /* ------------------------------------------------------------------ */
 
 const MONTHS_ = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-function fillTemplate_(t, vals) { return String(t || '').replace(/\{(\w+)\}/g, (all, k) => (k in vals ? vals[k] : all)); }
+// Fill {placeholders}. A line whose placeholder has no value is left out, so a missing
+// e-transfer address or signature never leaves a blank like "send an e-transfer to ."
+function fillTemplate_(t, vals) {
+  return String(t || '').replace(/\r/g, '').split('\n')
+    .filter(line => !(line.match(/\{(\w+)\}/g) || []).some(m => { const k = m.slice(1, -1); return k in vals && !String(vals[k] == null ? '' : vals[k]).trim(); }))
+    .map(line => line.replace(/\{(\w+)\}/g, (all, k) => (k in vals ? String(vals[k]) : all)))
+    .join('\n');
+}
 function htmlEsc_(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
 // Make (or replace) the draft for an invoice or estimate. Runs in the Gmail of the account the app runs as.
